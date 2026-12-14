@@ -1,0 +1,17 @@
+def CriticalArc.Entropy.entropy : (ℕ → ℤ) → ℝ :=
+fun w => ⨅ n, Real.log ↑(Cobham.complexity w (n + 1)) / ↑(n + 1)
+def CriticalArc.Entropy.exceptional : ℕ → ℕ → ℝ → Set ℝ :=
+fun p q h =>
+  {x | ∃ g M, (∀ (n : ℕ), |x * (↑p / ↑q) ^ n - ↑(g n)| ≤ M) ∧ CriticalArc.Entropy.entropy (CriticalArc.digit p q g) ≤ h}
+CriticalArc.Entropy.dimension {p q : ℕ} (hq : 0 < q) (hp : q < p) (h : ℝ) :
+  dimH (CriticalArc.Entropy.exceptional p q h) ≤ min 1 (ENNReal.ofReal (h / Real.log (↑p / ↑q)))
+CriticalArc.Entropy.dimension_zero {p q : ℕ} (hq : 0 < q) (hp : q < p) :
+  dimH (CriticalArc.Entropy.exceptional p q 0) = 0
+'CriticalArc.Entropy.end_lift' depends on axioms: [propext, Quot.sound]
+'CriticalArc.Entropy.cylinder_diam' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Entropy.level_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Entropy.represented_null' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Entropy.finite_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Entropy.null_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Entropy.dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Entropy.dimension_zero' depends on axioms: [propext, Classical.choice, Quot.sound]

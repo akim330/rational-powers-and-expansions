@@ -1,0 +1,184 @@
+def CriticalArc.InArc : ℝ → ℝ → ℝ → Prop :=
+fun s w x => ∃ z, s ≤ x - ↑z ∧ x - ↑z ≤ s + w
+def CriticalArc.generalizedZ : ℕ → ℕ → ℝ → ℝ → Set ℝ :=
+fun p q s t => {ξ | 0 < ξ ∧ ∀ (j : ℕ), Int.fract (ξ * (↑p / ↑q) ^ j) ∈ Set.Ico s t}
+def CriticalArc.Uniform.BalancedOn : (ℕ → ℤ) → ℕ → Prop :=
+fun u L => ∀ (i j k : ℕ), i + k ≤ L → j + k ≤ L → CriticalArc.count u i k ≤ CriticalArc.count u j k + 1
+def CriticalArc.Uniform.Escape : ℕ → ℝ → ℕ → Prop :=
+fun p β C =>
+  ∀ (H : ℕ),
+    1 ≤ H →
+      ∀ (ξ : ℝ),
+        1 ≤ |ξ| * β ^ H →
+          |ξ| ≤ β ^ H →
+            ∀ (s w : ℝ), w ≤ CriticalArc.Uniform.width p (C * H) → ∃ i ≤ C * H, ¬CriticalArc.InArc s w (ξ * β ^ i)
+def CriticalArc.Uniform.width : ℕ → ℕ → ℝ :=
+fun p k => (1 + CriticalArc.Uniform.tol p k) / ↑p
+def CriticalArc.Uniform.tol : ℕ → ℕ → ℝ :=
+fun p k => 1 / (4 * ↑p * ↑p ^ k)
+def CriticalArc.digit : ℕ → ℕ → (ℕ → ℤ) → ℕ → ℤ :=
+fun p q g i => ↑q * g (i + 1) - ↑p * g i
+def Cobham.factorAt : {A : Type} → (ℕ → A) → (n : ℕ) → ℕ → Fin n → A :=
+fun {A} w n i r => w (i + ↑r)
+def Cobham.complexity : {A : Type} → (ℕ → A) → ℕ → ℕ :=
+fun {A} w n => (Set.range (Cobham.factorAt w n)).ncard
+def CriticalArc.recordFactors : (ℕ → ℤ) → ℕ → (n : ℕ) → Finset (Fin n → ℤ) :=
+fun d L n => Finset.image (Cobham.factorAt d n) (Finset.range (L + 1 - n))
+def CriticalArc.phase : {D : ℕ} → 0 < D → ℕ → Fin D :=
+fun {D} pd j => ⟨j % D, ⋯⟩
+def CriticalArc.misses : {D : ℕ} → ℕ → ℕ → 0 < D → (Fin D → ℝ) → (Fin D → ℝ) → ℝ → ℕ → Finset ℕ :=
+fun {D} p q pd s w x L =>
+  {j ∈ Finset.range (L + 1) |
+    ¬CriticalArc.InArc (s (CriticalArc.phase pd j)) (w (CriticalArc.phase pd j)) (x * (↑p / ↑q) ^ j)}
+CriticalArc.escape_of_lt_sq {p q : ℕ} (hq : 2 ≤ q) (hp : q < p) (hc : p.Coprime q) (hsq : p < q ^ 2) {ξ : ℝ}
+  (hx : ξ ≠ 0) (s : ℝ) (N : ℕ) : ∃ j ≥ N, ¬CriticalArc.InArc s (1 / ↑p) (ξ * (↑p / ↑q) ^ j)
+CriticalArc.flatto_lagarias_pollington {p q : ℕ} (hq : 2 ≤ q) (hp : q < p) (hc : p.Coprime q) {ξ : ℝ} (hx : ξ ≠ 0)
+  (s : ℝ) (N : ℕ) : ∃ j ≥ N, ¬CriticalArc.InArc s (1 / ↑p) (ξ * (↑p / ↑q) ^ j)
+CriticalArc.infinite_escapes {p q : ℕ} (hq : 2 ≤ q) (hp : q < p) (hc : p.Coprime q) {ξ : ℝ} (hx : ξ ≠ 0) (s : ℝ) :
+  {j | ¬CriticalArc.InArc s (1 / ↑p) (ξ * (↑p / ↑q) ^ j)}.Infinite
+CriticalArc.flatto_lagarias_pollington_half_open {p q : ℕ} (hq : 2 ≤ q) (hp : q < p) (hc : p.Coprime q) {ξ : ℝ}
+  (hx : ξ ≠ 0) (s : ℝ) : {j | Int.fract (ξ * (↑p / ↑q) ^ j) ∉ Set.Ico s (s + 1 / ↑p)}.Infinite
+CriticalArc.generalizedZ_empty {p q : ℕ} (hq : 2 ≤ q) (hp : q < p) (hc : p.Coprime q) (s : ℝ) :
+  CriticalArc.generalizedZ p q s (s + 1 / ↑p) = ∅
+CriticalArc.Uniform.balanced_obstruction {p q : ℕ} (hq : 2 ≤ q) (hp : q < p) (hc : p.Coprime q) (A : ℕ) :
+  ∃ C,
+    0 < C ∧
+      ∀ (H : ℕ),
+        0 < H →
+          ∀ (u : ℕ → ℤ),
+            CriticalArc.Uniform.BalancedOn u (C * H) → IsEmpty (CriticalArc.Uniform.Segment p q A H (C * H) u)
+CriticalArc.Uniform.two_error_bound {p q : ℕ} (hq : 2 ≤ q) (hp : q < p) (hc : p.Coprime q) :
+  ∃ C,
+    0 < C ∧
+      ∀ (H : ℕ),
+        0 < H →
+          ∀ (g u : ℕ → ℤ) (f : ℤ → ℤ),
+            |g 0| ≤ 2 ^ H →
+              |f 0| ≤ 2 ^ H →
+                |f 1| ≤ 2 ^ H →
+                  (∀ (i j : ℕ), i < j → j ≤ C * H → g i ≠ g j) →
+                    (∀ i < C * H, u i = 0 ∨ u i = 1) →
+                      (∀ i < C * H, CriticalArc.digit p q g i = f (u i)) → ¬CriticalArc.Uniform.BalancedOn u (C * H)
+CriticalArc.Uniform.no_balanced_errors {p q : ℕ} {u g : ℕ → ℤ} (hq : 2 ≤ q) (hp : q < p) (hc : p.Coprime q)
+  (inj : Function.Injective g) (bits : ∀ (i : ℕ), u i = 0 ∨ u i = 1) (f : ℤ → ℤ)
+  (code : ∀ (i : ℕ), CriticalArc.digit p q g i = f (u i)) : ¬CriticalArc.Balanced u
+CriticalArc.Uniform.uniform_escape {p q : ℕ} (hq : 2 ≤ q) (hp : q < p) (hc : p.Coprime q) :
+  ∃ C, 0 < C ∧ CriticalArc.Uniform.Escape p (↑p / ↑q) C
+CriticalArc.Uniform.escape_windows {p q : ℕ} (hq : 2 ≤ q) (hp : q < p) (hc : p.Coprime q) :
+  ∃ B,
+    1 < B ∧
+      ∀ (ξ : ℝ),
+        ξ ≠ 0 → ∃ J₀, ∀ J ≥ J₀, ∀ (s : ℝ), ∃ j, J ≤ j ∧ j ≤ B * J ∧ ¬CriticalArc.InArc s (1 / ↑p) (ξ * (↑p / ↑q) ^ j)
+CriticalArc.Uniform.many_escapes {p q : ℕ} (hq : 2 ≤ q) (hp : q < p) (hc : p.Coprime q) :
+  ∃ B,
+    1 < B ∧
+      ∀ (H : ℕ),
+        1 ≤ H →
+          ∀ (ξ : ℝ),
+            1 ≤ |ξ| * (↑p / ↑q) ^ H →
+              |ξ| ≤ (↑p / ↑q) ^ H →
+                ∀ (k : ℕ) (s w : ℝ),
+                  w ≤ 1 / ↑p + 1 / (4 * ↑p ^ (B ^ k * H + 2)) →
+                    ∃ S, S.card = k ∧ ∀ j ∈ S, H ≤ j ∧ j < B ^ k * H ∧ ¬CriticalArc.InArc s w (ξ * (↑p / ↑q) ^ j)
+CriticalArc.Uniform.logarithmic_escapes {p q : ℕ} (hq : 2 ≤ q) (hp : q < p) (hc : p.Coprime q) :
+  ∃ B,
+    1 < B ∧
+      ∀ (ξ : ℝ),
+        ξ ≠ 0 →
+          ∃ H,
+            0 < H ∧
+              ∀ N ≥ H,
+                ∀ (s : ℝ),
+                  ∃ S,
+                    S.card = Nat.log B (N / H) ∧
+                      ∀ j ∈ S, H ≤ j ∧ j < N ∧ ¬CriticalArc.InArc s (1 / ↑p) (ξ * (↑p / ↑q) ^ j)
+CriticalArc.logarithmic_lower {p q : ℕ} (hq : 2 ≤ q) (hp : q < p) (hc : p.Coprime q) :
+  ∃ c,
+    0 < c ∧
+      ∀ (ξ : ℝ),
+        ξ ≠ 0 →
+          ∃ N₀,
+            ∀ N ≥ N₀,
+              ∀ (s : ℝ),
+                c * Real.log ↑N ≤ ↑{j ∈ Finset.range N | ¬CriticalArc.InArc s (1 / ↑p) (ξ * (↑p / ↑q) ^ j)}.card
+CriticalArc.periodic_targets {p q D : ℕ} (hq : 2 ≤ q) (hp : q < p) (hc : p.Coprime q) {ε : ℝ} (ep : 0 < ε) (E : ℕ)
+  (pd : 0 < D) :
+  ∃ C X₀,
+    0 < C ∧
+      1 < X₀ ∧
+        ∀ X ≥ X₀,
+          ∀ (ξ : ℝ),
+            X⁻¹ ≤ |ξ| →
+              |ξ| ≤ X →
+                ∀ (s w : Fin D → ℝ),
+                  (∀ (i : Fin D), 0 ≤ w i ∧ w i ≤ 1 / ↑p + X ^ (-ε)) →
+                    E < (CriticalArc.misses p q pd s w ξ ⌈C * Real.log X⌉₊).card
+CriticalArc.record_threshold {p q : ℕ} (hq : 2 ≤ q) (hp : q < p) (hc : p.Coprime q) {H M : ℝ} (pos : 0 < H) (mp : 0 < M)
+  (C : ℕ) :
+  ∃ K,
+    1 ≤ K ∧
+      ∀ n ≥ K,
+        ∀ L ≥ K * n,
+          ∀ (x : ℝ) (g : ℕ → ℤ),
+            Real.exp (-H * ↑n) ≤ |x| →
+              |x| ≤ Real.exp (H * ↑n) →
+                (∀ j ≤ L, |x * (↑p / ↑q) ^ j - ↑(g j)| ≤ M) →
+                  C * n < (CriticalArc.recordFactors (CriticalArc.digit p q g) L n).card
+CriticalArc.bounded_remainders {p q : ℕ} (hq : 2 ≤ q) (hp : q < p) (hc : p.Coprime q) {H M : ℝ} (pos : 0 < H)
+  (mp : 0 < M) (n L : ℕ → ℕ) (x : ℕ → ℝ) (g : ℕ → ℕ → ℤ) (large : Filter.Tendsto n Filter.atTop Filter.atTop)
+  (long : Filter.Tendsto (fun k => ↑(L k) / ↑(n k)) Filter.atTop Filter.atTop)
+  (low : ∀ (k : ℕ), Real.exp (-H * ↑(n k)) ≤ |x k|) (high : ∀ (k : ℕ), |x k| ≤ Real.exp (H * ↑(n k)))
+  (rem : ∀ (k j : ℕ), j ≤ L k → |x k * (↑p / ↑q) ^ j - ↑(g k j)| ≤ M) :
+  Filter.Tendsto (fun k => ↑(CriticalArc.recordFactors (CriticalArc.digit p q (g k)) (L k) (n k)).card / ↑(n k))
+    Filter.atTop Filter.atTop
+CriticalArc.infinite_remainders {p q : ℕ} (hq : 2 ≤ q) (hp : q < p) (hc : p.Coprime q) {M : ℝ} (mp : 0 < M) {ξ : ℝ}
+  (ne : ξ ≠ 0) (g : ℕ → ℤ) (rem : ∀ (j : ℕ), |ξ * (↑p / ↑q) ^ j - ↑(g j)| ≤ M) :
+  Filter.Tendsto (fun n => ↑(Cobham.complexity (CriticalArc.digit p q g) n) / ↑n) Filter.atTop Filter.atTop
+'CriticalArc.escape_of_lt_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.flatto_lagarias_pollington' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.infinite_escapes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.flatto_lagarias_pollington_half_open' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.generalizedZ_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Uniform.balanced_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Uniform.two_error_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Uniform.no_balanced_errors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Uniform.uniform_escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Uniform.escape_windows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Uniform.many_escapes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Uniform.logarithmic_escapes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Uniform.compare_windows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.discount_at_place' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.no_separation_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.varying_route_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.natural' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.contracting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.real_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.initial_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.telescope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.remainder_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.bounded_letters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.padded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.shift_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.start_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.real_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.shift_cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.prefix_estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.coordinate_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.negative_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.record_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.no_records' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.record_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.bounded_remainders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.window_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.one_phase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.periodic_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.slope_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.width_at_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.periodic_scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.bounded_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.lift_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.periodic_targets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.discrete_log_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.logarithmic_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.infinite_remainders' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,15 @@
+Rational powers and expansions in algebraic bases
+14 December 2026
+
+The Lean code is distributed under Apache 2.0. The papers and reading
+guide, including copies in the review archives, are licensed separately
+under CC BY 4.0 as described in Papers/LICENSE.md.
+
+The Subspace*.lean files adapt Ralf Stephan's Subspace-Theorems at
+revision e345643c2531c6902c38d316c3490f5b55b182cc. The additional EF*
+modules adapt the simultaneous interval proof at revision
+30cdebcd87e4d990b3f08e1b3828b3bda7883c06. These sources were distributed
+under Apache 2.0. Copyright and authorship notices are retained at the
+original source boundaries. The adaptation groups the files and adjusts
+imports and APIs for Lean 4.36 and the pinned Mathlib revision.
+See Research/SubspacePort.md and Research/IntervalPort.md for details.

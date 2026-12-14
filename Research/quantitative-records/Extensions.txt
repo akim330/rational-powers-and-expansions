@@ -1,0 +1,234 @@
+def CriticalArc.recordFactors : (ℕ → ℤ) → ℕ → (n : ℕ) → Finset (Fin n → ℤ) :=
+fun d L n => Finset.image (Cobham.factorAt d n) (Finset.range (L + 1 - n))
+def CriticalArc.digit : ℕ → ℕ → (ℕ → ℤ) → ℕ → ℤ :=
+fun p q g i => ↑q * g (i + 1) - ↑p * g i
+def CriticalArc.Records.horner : ℝ → (ℕ → ℤ) → ℕ → ℝ :=
+fun β d x => Nat.brecOn x (CriticalArc.Records.horner._f β d)
+CriticalArc.Records.steering_match {T k B : ℕ} {M x : ℝ} {p q : ℕ} (hq : 2 ≤ q) (hp : q < p) (hc : p.Coprime q)
+  (g : ℕ → ℤ) (room : k + B + k ≤ T) (rem : ∀ n ≤ T, |x * (↑p / ↑q) ^ n - ↑(g n)| ≤ M)
+  (few : (CriticalArc.recordFactors (CriticalArc.digit p q g) T k).card ≤ B) :
+  have b := ↑p / ↑q;
+  ∃ i j,
+    k ≤ i ∧ i < j ∧ j ≤ k + B ∧ q ^ k ∣ (g j - g i).natAbs ∧ |x * (b ^ j - b ^ i) - (↑(g j) - ↑(g i))| ≤ 2 * M / b ^ k
+CriticalArc.Records.greedy_match {T k B : ℕ} {β x : ℝ} (big : 1 < β) (y : ℕ → ℝ) (init : y 0 = x)
+  (step : ∀ n < T, y (n + 1) = β * y n - ↑⌊β * y n⌋) (bounded : ∀ n ≤ T, |y n| ≤ 1)
+  (distinct : ∀ (i j : ℕ), i < j → j ≤ T → y i ≠ y j) (room : k + B + k ≤ T)
+  (few : (CriticalArc.recordFactors (fun n => ⌊β * y n⌋) T k).card ≤ B) :
+  have G := CriticalArc.Records.horner β fun n => ⌊β * y n⌋;
+  ∃ i j,
+    k ≤ i ∧
+      i < j ∧ j ≤ k + B ∧ 0 < |x * (β ^ j - β ^ i) - (G j - G i)| ∧ |x * (β ^ j - β ^ i) - (G j - G i)| ≤ 2 / β ^ k
+'CriticalArc.Records.match_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.propagate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.small_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.steering_match' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.greedy_match' depends on axioms: [propext, Classical.choice, Quot.sound]
+def CriticalArc.Records.Gain : (ℕ → Set (ℕ → ℤ)) → ℝ → ℝ → Prop :=
+fun family a b =>
+  ∃ c,
+    0 < c ∧
+      ∀ᶠ (T : ℕ) in Filter.atTop,
+        ∀ d ∈ family T,
+          ∃ k,
+            ↑T ^ a ≤ ↑k ∧
+              ↑k ≤ ↑T ^ b ∧ c * ↑k * √(Real.log ↑T) / Real.log (Real.log ↑T) < ↑(CriticalArc.recordFactors d T k).card
+def CriticalArc.Records.steeringWords : IntermediateField ℚ ℂ → ℕ → ℕ → ℝ → ℝ → ℝ → ℕ → Set (ℕ → ℤ) :=
+fun F p q M H a T =>
+  {d |
+    ∃ x g,
+      ↑x ∈ F ∧
+        x ≠ 0 ∧
+          NumberField.absLogHeight₁ ↑x ≤ H * ↑T ^ a ∧
+            (∀ n ≤ T, |x * (↑p / ↑q) ^ n - ↑(g n)| ≤ M) ∧ d = CriticalArc.digit p q g}
+def CriticalArc.Records.greedyWords : IntermediateField ℚ ℂ → ℝ → ℝ → ℝ → ℕ → Set (ℕ → ℤ) :=
+fun F β H a T =>
+  {d |
+    ∃ y,
+      ↑(y 0) ∈ F ∧
+        y 0 ∈ Set.Icc 0 1 ∧
+          NumberField.absLogHeight₁ ↑(y 0) ≤ H * ↑T ^ a ∧
+            (∀ n < T, y (n + 1) = β * y n - ↑⌊β * y n⌋) ∧
+              (∀ (i j : ℕ), i < j → j ≤ T → y i ≠ y j) ∧ d = fun n => ⌊β * y n⌋}
+def CriticalArc.Records.SmallConjugates : ℝ → Prop :=
+fun β => ∀ (z : ℂ), (Polynomial.aeval z) (minpoly ℚ ↑β) = 0 → 1 < ‖z‖ → z = ↑β
+def CriticalArc.Records.InfiniteGain : (ℕ → ℤ) → Prop :=
+fun d =>
+  (∃ c, 0 < c ∧ ∀ (N : ℕ), ∃ k, N ≤ k ∧ c < ↑(Cobham.complexity d k) * Real.log (Real.log ↑k) / (↑k * √(Real.log ↑k))) ∧
+    ∀ η < 1 / 2, ∀ (B : ℝ) (N : ℕ), ∃ k, N ≤ k ∧ B < ↑(Cobham.complexity d k) / (↑k * Real.log ↑k ^ η)
+def Cobham.complexity : {A : Type} → (ℕ → A) → ℕ → ℕ :=
+fun {A} w n => (Set.range (Cobham.factorAt w n)).ncard
+CriticalArc.Records.domain_grid_count {K : Type} [Field K] [NumberField K] {ι : Type} [Fintype ι] [Nontrivial ι]
+  [DecidableEq ι] (S : Finset (NumberField.FinitePlace K)) (L : AbsoluteValue K ℝ → ι → Module.Dual K (ι → K))
+  (inf : ∀ (w : NumberField.InfinitePlace K), LinearIndependent K (L ↑w)) (fin : ∀ v ∈ S, LinearIndependent K (L ↑v))
+  (A : Finset ℕ) (X : ℕ → ι → K) (Q : ℕ → ℝ) (c : ℕ → AbsoluteValue K ℝ → ι → ℝ) {ε D X₀ : ℝ} (ep : 0 < ε)
+  (upper : ε ≤ 4 * ↑(Fintype.card ι) * D) (saving : ∀ i ∈ A, NumberField.approxWeight S (c i) ≤ -ε)
+  (budget :
+    ∀ i ∈ A, (↑(Fintype.card (NumberField.InfinitePlace K)) + ↑S.card) * NumberField.approxAbsWeight S (c i) ≤ D)
+  {s R : ℕ} (count : NumberField.formCount S L ≤ s) (forms : s + Fintype.card ι ≤ R)
+  (places : Fintype.card (NumberField.InfinitePlace K) + S.card ≤ R ^ Fintype.card ι)
+  (threshold :
+    NumberField.domainThreshold (Fintype.card ι) (Module.finrank ℚ K) s ε D (NumberField.formLogHeight S L) ≤ X₀)
+  (large : ∀ i ∈ A, 1 < Q i ∧ X₀ ≤ Real.log (Q i))
+  (localBounds : ∀ i ∈ A, X i ∈ NumberField.approxDomain S L (c i) (Q i))
+  (sep :
+    ∀ i ∈ A,
+      ∀ j ∈ A,
+        i < j →
+          NumberField.FormSystem.cutRatio R (NumberField.domainDelta (Fintype.card ι) ε D) * Real.log (Q i) ≤
+            Real.log (Q j))
+  (sparse :
+    ∀ (V : Submodule K (ι → K)),
+      V ≠ ⊤ → ∀ i ∈ A, ∀ j ∈ A, ∀ k ∈ A, i < j → j < k → X i ∈ V → X j ∈ V → X k ∈ V → False) :
+  have n := Fintype.card ι;
+  have t := Fintype.card (NumberField.InfinitePlace K) + S.card;
+  have δ := NumberField.domainDelta n ε D;
+  ↑A.card ≤
+    ↑(NumberField.FormSystem.familyCount n t) *
+      (2 + ↑((n ^ n) ^ t) * (60 * ↑n * (↑n + 3) * NumberField.FormSystem.chainBound n R δ))
+CriticalArc.Records.abundant_grid {a b C : ℝ} (ha : 0 < a) (ab : a < b) (hC : 0 < C) (R₀ : ℕ) :
+  ∃ c,
+    0 < c ∧
+      ∀ᶠ (T : ℝ) in Filter.atTop,
+        ∃ R N,
+          R₀ ≤ R ∧
+            2 ≤ R ∧
+              c * √(Real.log T) / Real.log (Real.log T) ≤ ↑(R - 1) ∧
+                C * ↑R ^ 2 * Real.log ↑R < ↑N ∧
+                  ∀ i ∈ Finset.range N,
+                    T ^ a ≤ ↑(CriticalArc.Records.grid ⌈T ^ a⌉₊ R i) ∧ ↑(CriticalArc.Records.grid ⌈T ^ a⌉₊ R i) ≤ T ^ b
+CriticalArc.Records.no_line {K : Type} [Field K] (f : K →+* ℂ) (x : ℂ) (V : Submodule K (Fin 2 → K)) (proper : V ≠ ⊤)
+  {a b c d : K} (u : ![a, b] ∈ V) (v : ![c, d] ∈ V) (small : ‖x * f c - f d‖ * ‖f a‖ < ‖x * f a - f b‖ * ‖f c‖) : False
+CriticalArc.Records.no_plane {K : Type} [Field K] (f : K →+* ℂ) (x : ℂ) (V : Submodule K (Fin 3 → K)) (proper : V ≠ ⊤)
+  {a b c d e g : K} (u : ![1, a, b] ∈ V) (v : ![1, c, d] ∈ V) (w : ![1, e, g] ∈ V) (z1 : ‖f a‖ ≤ 1) (z2 : ‖f c‖ ≤ 1)
+  (z3 : 2 * ‖f e‖ ≤ ‖f c‖)
+  (small :
+    4 * (‖CriticalArc.Records.residual f x c d‖ + ‖CriticalArc.Records.residual f x e g‖) <
+      ‖CriticalArc.Records.residual f x a b‖ * ‖f c‖) :
+  False
+CriticalArc.Records.Scheme.count_matches {K : Type} [Field K] [NumberField K] (p : CriticalArc.Records.Scheme K) :
+  ∃ C J, 0 < C ∧ 1 ≤ J ∧ ∀ᶠ (R : ℕ) in Filter.atTop, p.Count C J R
+CriticalArc.Records.gain_of_evidence {F : IntermediateField ℚ ℂ} [NumberField ↥F] [Normal ℚ ↥F] {b : ↥F}
+  (big : 1 < ‖↑b‖) {a u H C : ℝ} (ha : 0 < a) (au : a < u) (hu : u < 1) (cp : 0 < C) (P : ℝ) (family : ℕ → Set (ℕ → ℤ))
+  (witness :
+    ∀ (T : ℕ),
+      1 ≤ T →
+        ∀ d ∈ family T,
+          ∃ x,
+            NumberField.absLogHeight₁ x ≤ H * ↑T ^ a ∧
+              ∀ (R k : ℕ),
+                1 ≤ R →
+                  P * ↑T ^ a ≤ ↑k →
+                    (R + 1) * k ≤ T →
+                      (CriticalArc.recordFactors d T k).card ≤ (R - 1) * k →
+                        ∃ i j D, CriticalArc.Records.Evidence b x D C T R k i j) :
+  CriticalArc.Records.Gain family a u
+CriticalArc.Records.steering_gain (F : IntermediateField ℚ ℂ) [NumberField ↥F] {p q : ℕ} (hq : 2 ≤ q) (hp : q < p)
+  (hc : p.Coprime q) {M H a u : ℝ} (mp : 0 < M) (_hh : 0 < H) (ha : 0 < a) (au : a < u) (hu : u < 1) :
+  CriticalArc.Records.Gain (CriticalArc.Records.steeringWords F p q M H a) a u
+CriticalArc.Records.greedy_gain (F : IntermediateField ℚ ℂ) [NumberField ↥F] {β H a u : ℝ} (big : 1 < β)
+  (alg : IsIntegral ℤ ↑β) (small : CriticalArc.Records.SmallConjugates β) (ha : 0 < a) (au : a < u) (hu : u < 1) :
+  CriticalArc.Records.Gain (CriticalArc.Records.greedyWords F β H a) a u
+CriticalArc.Records.steering_infinite {p q : ℕ} (hq : 2 ≤ q) (hp : q < p) (hc : p.Coprime q) {x M : ℝ}
+  (alg : IsAlgebraic ℚ x) (nx : x ≠ 0) (mp : 0 < M) (g : ℕ → ℤ) (rem : ∀ (n : ℕ), |x * (↑p / ↑q) ^ n - ↑(g n)| ≤ M) :
+  CriticalArc.Records.InfiniteGain (CriticalArc.digit p q g)
+CriticalArc.Records.greedy_infinite {β : ℝ} (big : 1 < β) (alg : IsIntegral ℤ ↑β)
+  (small : CriticalArc.Records.SmallConjugates β) (y : ℕ → ℝ) (init : y 0 ∈ Set.Icc 0 1) (input : IsAlgebraic ℚ (y 0))
+  (step : ∀ (n : ℕ), y (n + 1) = β * y n - ↑⌊β * y n⌋) (aper : ¬∃ m p, 0 < p ∧ ∀ n ≥ m, ⌊β * y (n + p)⌋ = ⌊β * y n⌋) :
+  CriticalArc.Records.InfiniteGain fun n => ⌊β * y n⌋
+'CriticalArc.Records.grid_separation' depends on axioms: [propext]
+'CriticalArc.Records.steering_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.interval_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.two_of_no_triple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.cover_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.domain_grid_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.eventually_log_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.grid_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.grid_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.abundant_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.gain_of_grid_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.zero_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.no_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.impossible_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.normalize_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.no_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.residual_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.powers_no_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.powers_no_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.long_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.short_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.level_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.power_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.diff_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.LocalBounds.long_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.LocalBounds.short_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.mass_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.mass_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.weight_eq_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.long_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.short_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.budget_of_majorant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.chain_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.cut_separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.sample_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.delta_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.eventual_sample_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.approximation_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.early_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.early_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.early_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.reduced_multiple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.multiple_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.steering_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.entries_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.long_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.short_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.cap_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.both_budgets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.threshold_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.uniform_domains' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.Scheme.ready_eventually' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.Scheme.Match.envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.Scheme.Match.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.Scheme.Match.long_saving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.Scheme.Match.short_saving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.Scheme.Match.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.Scheme.Match.apart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.Scheme.count_matches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.ratio_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.power_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.window_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.infinity_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.finite_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.difference_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.envelope_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.normal_over' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.fixes_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.map_digits' depends on axioms: [propext, Quot.sound]
+'CriticalArc.Records.digits_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.digits_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.integral_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.digits_tame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.greedy_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.coefficients' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.Evidence.toMatch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.absorb_errors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.gain_of_evidence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.error_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.steering_evidence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.greedy_evidence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.steering_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.greedy_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.count_le_infinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.log_powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.Gain.infinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.input_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.fixed_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.steering_infinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.distinct_of_aperiodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalArc.Records.greedy_infinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NumberField.FormSystem.exists_intervals_cover_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NumberField.FormSystem.intervalCount_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NumberField.exists_forall_mem_interval_approxDomain_ef_family' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

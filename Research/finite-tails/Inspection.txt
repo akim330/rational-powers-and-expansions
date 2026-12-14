@@ -1,0 +1,84 @@
+import Proofs.NumberTheory.TowerRadix
+import Proofs.NumberTheory.SquareTemplates
+
+-- Read the definitions and statements before inspecting transitive axioms.
+#print Cobham.Begins
+#print Cobham.BlockImage
+#print Cobham.incidence
+#print Cobham.TailCriterion
+#print Cobham.digitTails
+#print Cobham.tailSeries
+#print Cobham.DigitAgreement
+#print Cobham.LocallyDetermined
+#print Cobham.BinaryTower.φ
+#print Cobham.BinaryTower.layer
+#print Cobham.BinaryTower.prefixWord
+#print Cobham.BinaryTower.Output
+#print Cobham.BinaryTower.periodic
+#print Cobham.BinaryTower.radixWord
+#print Cobham.Squares.word
+#check Cobham.Squares.repeat_bound
+#check Cobham.Squares.no_templates
+#print Cobham.value
+#check Cobham.block_image_unique
+#check Cobham.block_image_tails_of_weight
+#check Cobham.morphic_block_image
+#check Cobham.BinaryTower.output_unique
+#check Cobham.BinaryTower.finite_tails
+#check Cobham.BinaryTower.sum_of_fixed
+#check Cobham.BinaryTower.algebraic_iff
+#check Cobham.BinaryTower.radix_algebraic_iff
+#print axioms Cobham.BinaryTower.periodic_orders
+#print axioms Cobham.BinaryTower.radix_scale
+#print axioms Cobham.BinaryTower.radix_injective
+#print axioms Cobham.BinaryTower.radix_algebraic_iff
+#print axioms Cobham.Squares.split
+#print axioms Cobham.Squares.transfer
+#print axioms Cobham.Squares.repeat_bound
+#print axioms Cobham.Squares.total_bound
+#print axioms Cobham.Squares.square_loss
+#print axioms Cobham.Squares.no_templates
+#print axioms Cobham.begins_shorter
+#print axioms Cobham.begins_order
+#print axioms Cobham.stream_of_chain
+#print axioms Cobham.initial_length
+#print axioms Cobham.initial_begins
+#print axioms Cobham.nonerasing_length
+#print axioms Cobham.block_image_unique
+#print axioms Cobham.occurs_in_prefix
+#print axioms Cobham.Expansion.decode
+#print axioms Cobham.Expansion.tagged_nonempty
+#print axioms Cobham.Expansion.leading
+#print axioms Cobham.Expansion.intertwine
+#print axioms Cobham.Expansion.total_weight
+#print axioms Cobham.Expansion.eigen
+#print axioms Cobham.Expansion.tagged_fixed
+#print axioms Cobham.Expansion.read_image
+#print axioms Cobham.block_image_tails_of_weight
+#print axioms Cobham.morphic_block_image
+#print axioms Cobham.shifted_criterion
+#print axioms Cobham.BinaryTower.grows
+#print axioms Cobham.BinaryTower.nested
+#print axioms Cobham.BinaryTower.output_unique
+#print axioms Cobham.BinaryTower.peel
+#print axioms Cobham.BinaryTower.next_marked
+#print axioms Cobham.BinaryTower.marked_point
+#print axioms Cobham.BinaryTower.expansion
+#print axioms Cobham.BinaryTower.finite_tails
+#print axioms Cobham.BinaryTower.act_append
+#print axioms Cobham.BinaryTower.act_injective
+#print axioms Cobham.BinaryTower.at_cut
+#print axioms Cobham.BinaryTower.same_cut
+#print axioms Cobham.BinaryTower.next_zero
+#print axioms Cobham.BinaryTower.next_one
+#print axioms Cobham.BinaryTower.layer_eq
+#print axioms Cobham.BinaryTower.before_step
+#print axioms Cobham.BinaryTower.piece_lengths
+#print axioms Cobham.BinaryTower.descend
+#print axioms Cobham.BinaryTower.starts
+#print axioms Cobham.BinaryTower.output_finite
+#print axioms Cobham.BinaryTower.common_of_local
+#print axioms Cobham.BinaryTower.fixed_iff
+#print axioms Cobham.BinaryTower.sum_of_fixed
+#print axioms Cobham.BinaryTower.periodic_algebraic
+#print axioms Cobham.BinaryTower.algebraic_iff

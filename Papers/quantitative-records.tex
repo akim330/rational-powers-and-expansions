@@ -1,0 +1,484 @@
+% Self-contained source for AMS-LaTeX. All references are included below.
+\documentclass[11pt,reqno,letterpaper]{amsart}
+\usepackage[letterpaper,textwidth=6.0in,textheight=8.99in,centering,headheight=15pt,headsep=17pt]{geometry}
+\usepackage{amssymb,mathtools,microtype}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+% Results share a counter within each section. Parentheses identify equations.
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\numberwithin{equation}{section}
+% Number systems and the two integer rounding operations used in the text.
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\setlength{\emergencystretch}{1.2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+% Real place and the height normalization in the two record models.
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\hypersetup{pdftitle={Factor complexity in finite records of rational powers and greedy expansions}}
+\begin{document}
+\title[Factor complexity in finite records]{Factor complexity in finite records of rational powers and greedy expansions}
+% These first-page links point to the exact Lean declarations for this edition.
+\thanks{Lean proofs of \href{https://github.com/akim330/rational-powers-and-expansions/blob/v2026.12.14/Proofs/NumberTheory/RecordResults.lean\#L626}{\underline{Theorem~1.1}} and
+\href{https://github.com/akim330/rational-powers-and-expansions/blob/v2026.12.14/Proofs/NumberTheory/RecordResults.lean\#L660}{\underline{Theorem~1.2}}.\enspace
+\href{https://github.com/akim330/rational-powers-and-expansions/blob/v2026.12.14/Research/quantitative-records/README.md}{\underline{Verification guide}}.}
+\date{December 14, 2026}
+\subjclass[2020]{Primary 11J87, 11K16; Secondary 11A63, 68R15}
+\keywords{Factor complexity, rational powers, greedy expansions, quantitative Subspace Theorem}
+\begin{abstract}
+We give a lower bound for the number of distinct blocks that
+occur in the first $T$ terms of two classes of sequences. For
+fixed $0<a<b<1$ and all sufficiently large $T$, some length
+$T^a\le k\le T^b$ gives more than $ck\sqrt{\log T}/\log\log T$
+distinct blocks. For coprime $p>q\ge2$ we prove this for the errors
+$qg_{j+1}-pg_j$, where the integers $g_j$ approximate $x(p/q)^j$
+with uniformly bounded error and $x$ is real and nonzero.
+We prove the same bound for greedy expansions in integer, Pisot
+or Salem bases before any remainder repeats. In both results the
+input may vary in a fixed number field with absolute
+logarithmic height $O(T^a)$. The proof uses Stephan's
+simultaneous interval theorem and separates repetitions according
+to the distance between their starting positions.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+How many different blocks of digits must one encounter in the
+first $T$ digits of an algebraic irrational number? In an integer
+base, Adamczewski and Bugeaud \cite{AB} proved that the number of
+distinct blocks of length $k$ in the entire expansion, divided by
+$k$, tends to infinity. This leaves open how far into the expansion
+one must read to see so many blocks.
+
+We study this question for greedy expansions and for a sequence
+arising from rounding rational powers. For example, let $g_j$ be
+a nearest integer to $(3/2)^j$. The integers $2g_{j+1}-3g_j$
+belong to $\{-2,-1,0,1,2\}$ and record the errors in the recurrence
+for the rounded powers. In both settings a repeated block forces
+two remainders to be close. We use repetitions at several lengths
+to obtain simultaneous restrictions on the same input.
+
+Write $P_W(k)$ for the number of distinct length-$k$ blocks (factors)
+of a word $W$, allowing overlaps. In a record of length $T$, the
+starting positions range from $0$ to $T-k$. The length $k$ at
+which we obtain our bound may depend on the record.
+
+Fix a number field $F\subset\C$, $H>0$ and $0<a<b<1$. Write $h$
+for the absolute logarithmic Weil height. All logarithms are natural.
+
+\begin{theorem}[Rational powers]\label{th:steering}
+Let $p>q\ge2$ be coprime integers, $\beta=p/q$ and $M>0$.
+There exist $c>0$ and $T_0$ depending only on $F,H,a,b,p,q,M$
+with the following property. Let $T\ge T_0$ be an integer and
+$x\in F\cap\R$ be nonzero with $h(x)\le HT^a$. Choose integers
+$g_0,\ldots,g_T$ satisfying
+\[
+              |x\beta^j-g_j|\le M\quad(0\le j\le T).
+\]
+For $W=(qg_{j+1}-pg_j)_{0\le j<T}$ there is an integer $k$ with
+\begin{equation}\label{eq:gain}
+ T^a\le k\le T^b,\qquad P_W(k)>ck\frac{\sqrt{\log T}}{\log\log T}.
+\end{equation}
+\end{theorem}
+
+% Keep the hypotheses and conclusion of the second record theorem together.
+\newpage
+\begin{theorem}[Greedy digits]\label{th:greedy}
+Let $\beta>1$ be a real algebraic integer whose conjugates other
+than $\beta$ have modulus at most one. There exist $c>0$ and $T_0$
+depending only on $F,H,a,b,\beta$ with the following property.
+For each integer $T\ge T_0$ let $x\in F\cap[0,1]$ with $h(x)\le HT^a$.
+Set $y_0=x$ and
+\[
+       d_j=\lfloor\beta y_j\rfloor,\qquad
+       y_{j+1}=\beta y_j-d_j\quad(0\le j<T).
+\]
+If $y_0,\ldots,y_T$ are pairwise distinct, then
+$W=d_0\cdots d_{T-1}$ satisfies \eqref{eq:gain} for some integer $k$.
+\end{theorem}
+
+For example, Theorem~\ref{th:steering} allows $x=q^m$ with
+$m\log q\le HT^a$. The first $m+1$ orbit points are integers,
+so the first $m$ errors can all be zero. Thus even the length
+of a constant initial segment need not be bounded uniformly in $T$.
+
+In Theorem~\ref{th:steering} no rounding rule is prescribed.
+The letters lie in a fixed finite alphabet since
+$qg_{j+1}-pg_j=py_j-qy_{j+1}$ with $y_j=x\beta^j-g_j$.
+In Theorem~\ref{th:greedy} the distinctness assumption is necessary
+to exclude, for instance, the identically zero expansion.
+
+\begin{corollary}\label{cor:infinite}
+Let $x$ be a fixed nonzero real algebraic number and let $W$ be any
+infinite lift word as in Theorem~\ref{th:steering} with uniformly
+bounded remainders. Alternatively let $W$ be the greedy expansion
+of an algebraic $x\in[0,1]$ as in Theorem~\ref{th:greedy}, and suppose
+the expansion is not eventually periodic. Then
+\[
+ \limsup_{k\to\infty}\frac{P_W(k)\log\log k}{k\sqrt{\log k}}>0,\qquad
+ \limsup_{k\to\infty}\frac{P_W(k)}{k(\log k)^\eta}=\infty
+                   \quad(\eta<1/2).
+\]
+\end{corollary}
+\begin{proof}
+Take $F=\Q(x)$, $a=1/3$ and $b=2/3$. A repeated greedy remainder
+would force eventual periodicity. Apply the relevant theorem to
+each long prefix. The selected lengths tend to infinity,
+$\log k\asymp\log T$ and $\log\log k\sim\log\log T$.
+The infinite word contains every factor counted in the prefix.
+The second assertion follows since
+$(\log k)^{1/2-\eta}/\log\log k\to\infty$.
+\end{proof}
+
+\subsection{Earlier work}
+Adamczewski and Bugeaud \cite{AB} proved superlinear complexity
+for the integer-base expansions of algebraic irrationals and
+treated Pisot and Salem bases for algebraic inputs outside
+$\Q(\beta)$. For integer bases, Bugeaud and Evertse \cite{BE}
+obtained the second conclusion of Corollary~\ref{cor:infinite}
+for $\eta<1/11$. Stephan proved superlinear complexity of the
+nearest-integer steering word of $(3/2)^j$ \cite{Steering}.
+For that word and for integer-base expansions he obtained the
+logarithmic exponents $\eta<1/4$ \cite{Quarter} and then
+$\eta<1/2$ \cite[Theorems~A and C]{Weights}. Thus the second
+conclusion of Corollary~\ref{cor:infinite} is already known in these
+two cases. For an effective
+estimate at every sufficiently large length in integer bases,
+conditional on the effective inputs described there, see
+Goel \cite[\S1.2 and Theorem~1.2]{Goel}.
+
+The arithmetic input is Stephan's simultaneous version
+\cite[Proposition~4.1]{Weights} of the interval theorem of
+Evertse and Ferretti \cite{EF}. The positions of a repetition
+determine the weights of the local inequalities. These positions
+vary from one length to another. A single interval cover for all
+the weights lets us count the lengths together.
+In Theorem~\ref{th:steering} the same cover works for every sampled
+length of a given record. The resulting bound is uniform over
+the admissible multipliers and integer lifts. In the greedy case
+we work over a number field to accommodate a nonrational base. The height of the forms can grow with
+the record. A gap between the height scale $T^a$ and the first
+sampled length makes the interval estimate uniform.
+
+The qualitative results in \cite[Theorem~1.4]{CA} and
+\cite[Corollary~5.1]{FT} apply to arbitrary nonzero real multipliers and
+arbitrary real algebraic bases greater than one, respectively.
+In the greedy case the input is algebraic and its expansion is
+assumed not to be eventually periodic. These results give divergence
+at prescribed lengths. Here we seek a quantitative gain
+at one length in each window. Neither qualitative result is used
+in the proof.
+
+\section{Counting separated samples}\label{sec:domains}
+Let $K$ be a number field. Use absolute values $|\cdot|_v$
+normalized by local degrees divided by $[K:\Q]$, so that the product
+formula holds and $h(z)=\sum_v\log\max(1,|z|_v)$. Let $S$ be a
+fixed finite set of places containing the infinite places.
+For each $v\in S$ take $n$ independent forms $L_{rv}$ in $n$
+variables over $K$. Write $\mathcal L$ for the system and put
+$B=1+\sum h(\ell)$, summed over its entries with multiplicities.
+For a real array $u=(u_{rv})$ and $Q>1$ put
+\[
+ \Pi(u,Q)=\{X\in K^n: |L_{rv}(X)|_v\le Q^{u_{rv}}\ (v\in S,\ 1\le r\le n),
+           \ \|X\|_v\le1\ (v\notin S)\},
+\]
+where $\|X\|_v$ is the maximum coordinate norm.
+
+\begin{lemma}\label{lem:interval}
+Fix $n\ge2$, $D,\delta>0$. For all sufficiently large $R$ the
+following assertion holds. Suppose a finite collection of samples
+$(X,j,u)$ satisfies
+\[
+ X\in\Pi(u,e^j),\quad j\ge C R B,\quad
+ \sum_{r,v}|u_{rv}|\le D,\qquad \sum_{r,v}u_{rv}\le-\delta/R.
+\]
+Suppose the levels $j$ increase by a factor at least $R^2$ and
+each proper $K$-linear subspace contains points from at most two
+samples. The number of samples is $O(R^2\log R)$, with $C$ and
+the implied constant depending only on $K,S,n,D,\delta$.
+\end{lemma}
+\begin{proof}
+Apply Stephan's approximation-domain theorem
+\cite[Proposition~4.1]{Weights} to the set of all the arrays in
+the collection. For clarity, in the relative normalization multiply
+each log bound by $[K:\Q]$, distributing the multiplicity of a
+complex place over its two embeddings. This changes the two weight
+bounds only by fixed factors. The number of distinct forms is at
+most $n|S|$. Fix the form and place budgets accordingly, independently
+of $R$. The saving parameter is a fixed positive multiple of $1/R$,
+so the normalized parameter $\delta'$ there is $\asymp R^{-1}$.
+
+The logarithmic height of the system is $O(B)$ by the height
+inequalities for its entries and minors. In the threshold of the
+approximation-domain theorem the terms are bounded by constant
+multiples of $B$, $1/\delta'$ and $B/\delta'$. Thus $j\ge CRB$
+suffices. The theorem gives $O(1)$ proper subspaces and
+$O((\delta')^{-2}\log(2/\delta'))$ intervals in $\log Q$, each
+of the form $[s,O(R)s)$, common to all the arrays. Each interval
+contains at most one level once $R$ is large. Counting the remaining
+samples on the subspaces proves the lemma.
+\end{proof}
+
+\section{Repeated factors and heights}\label{sec:matches}
+
+We work in a fixed finite Galois extension $K$ of $\Q$ in $\C$
+containing $F$ and $\beta$. Constants in the rest of the proof
+depend only on the fixed data of the respective theorem. All
+estimates hold uniformly in $x$ and the choices in the record.
+
+In the first theorem put $G_j=g_j$, $\lambda=1/q$ and
+$d_j=qg_{j+1}-pg_j$. In the second put $\lambda=1$ and
+$G_j=\sum_{r<j}d_r\beta^{j-1-r}$. In both cases
+\[
+       y_j=x\beta^j-G_j,\qquad y_{j+1}=\beta y_j-\lambda d_j.
+\]
+In particular $G_j$ is an algebraic integer in $\Q(\beta)$.
+In the rational case this uses the integral lifts directly.
+
+Fix $a<a'<b$ and an integer $R\ge2$. Suppose that
+\begin{equation}\label{eq:few}
+ T^{a'}\le k\le T^b,\qquad (R+1)k\le T,\qquad P_W(k)\le(R-1)k .
+\end{equation}
+The $(R-1)k+1$ starts from $k$ through $Rk$ give two equal
+length-$k$ factors, at $i<j$ say. With $s=j-i$ and $D=G_j-G_i$,
+subtracting the recurrences gives
+\begin{equation}\label{eq:error}
+ E=x(\beta^j-\beta^i)-D=y_j-y_i
+           =\beta^{-k}(y_{j+k}-y_{i+k}),\qquad |E|\le C_0\beta^{-k},
+\end{equation}
+where we may take $C_0=2\max(1,M)$ for lifts and $C_0=2$ for
+greedy digits.
+
+\begin{lemma}\label{lem:height}
+For all sufficiently large $T$, every such match satisfies
+\[
+              E\ne0,\qquad h(D)\ll j,\qquad |E|\ge e^{-C_1j}.
+\]
+\end{lemma}
+\begin{proof}
+In the greedy case distinct remainders give the first assertion.
+For lifts, equality would imply
+\[
+                  x=\frac{q^jD}{p^i(p^s-q^s)}.
+\]
+The denominator is prime to $q$. Since $x\ne0$, the numerator
+in lowest terms is a nonzero multiple of $q^j$. This gives
+$h(x)\ge j\log q$, contrary to $j\ge T^{a'}$ and $h(x)\le HT^a$.
+
+At every embedding fixing $\beta$ the value of $D$ is unchanged.
+Equation~\eqref{eq:error} and
+$\log^+|x|\le[K:\Q]h(x)$ give $\log^+|D|\ll j$.
+Any other embedding can occur only in the greedy case. There
+$|\sigma(\beta)|\le1$ and the digits are bounded by $\beta$,
+so $|\sigma(D)|\le 2\beta j$. Integrality now gives the height
+estimate. The height inequalities for sums and products yield
+$h(E)\ll j$, and the last bound follows from the product formula.
+\end{proof}
+
+\section{Two systems of forms}\label{sec:forms}
+Let $S$ contain the infinite places and precisely the finite places
+at which $|\beta|_v\ne1$. Write $l_v=\log|\beta|_v$. At infinity
+write $|z|_v=|\sigma_v(z)|^{w_v}$, where $w_v$ is the local degree
+divided by $[K:\Q]$. Put
+\[
+ I=\{v\mid\infty:\sigma_v(\beta)=\beta\},\qquad
+ L=\sum_{v\in I}w_v\log\beta,\qquad \rho=\frac{L}{4h(\beta)} .
+\]
+Here $L>0$ since the given embedding occurs. In the rational case
+$L=\log(p/q)$ and $h(\beta)=\log p$. In the greedy case the
+integrality and conjugate assumptions give $L=h(\beta)$. For $v\in I$ put
+$x_v=\sigma_v^{-1}(x)$, which belongs to $K$ by normality.
+At all other places put $x_v=0$. This choice makes
+$\sigma_v(x_v)=x$ on $I$ even if $\sigma_v$ moves $x$.
+The forms below are fixed throughout one record.
+
+\emph{Long gaps.} For $s\ge\rho k$ take the point and local forms
+\[
+ X=(\beta^j,\beta^i,D),\qquad
+ Z_1,\quad Z_2,\quad Z_3-x_v(Z_1-Z_2).
+\]
+The bounds for the logarithms of the first two values are $jl_v$
+and $il_v$. Each sums to zero over $S$.
+
+\emph{Short gaps.} For $s<\rho k$ use
+\[
+ X=(\beta^j-\beta^i,D),\qquad Z_1,\quad Z_2-x_v Z_1 .
+\]
+The first log bound may be taken as
+$\max(jl_v,il_v)+\log2$. Its sum is
+\[
+   i\sum_{v\in S}l_v+s\sum_{v\in S}\max(l_v,0)+|S|\log2
+   =s h(\beta)+|S|\log2\le Lk/4+|S|\log2.
+\]
+Thus the difference of powers contributes at most a quarter of
+the saving $Lk$ at the expanding embeddings, up to a fixed constant.
+
+\begin{lemma}\label{lem:weights}
+In either system the point belongs to $\Pi(u,e^j)$ for weights
+satisfying $\sum|u_{rv}|\ll1$ and $\sum u_{rv}\le-L/(2R)$.
+The quantity $B$ of Lemma~\ref{lem:interval} is $O(1+HT^a)$.
+\end{lemma}
+\begin{proof}
+Outside $S$ the powers are units and $D$ is integral.
+In both systems the last form has logarithmic upper bound
+\[
+ b_v=\begin{cases}
+ w_v(\log C_0-k\log\beta),&v\in I,\\
+ w_v\log(2\beta(j+1)),&v\mid\infty,\ v\notin I,\\
+ 0,&v\text{ finite}.
+ \end{cases}
+\]
+Indeed its image on $I$ is $-E$, and elsewhere the form reads $D$.
+A zero value satisfies any finite log bound. Together with the
+preceding bounds the sum is at most $-3Lk/4+O(\log T)\le-Lk/2$
+for large $T$. Each bound has magnitude $O(j)$. Divide by $j$
+and use $j\le Rk$. Finally both systems have determinant one,
+and each nonconstant coefficient has height $h(x)$.
+\end{proof}
+
+\section{Exclusion of subspaces}\label{sec:planes}
+Select one match at each of several lengths satisfying
+\eqref{eq:few}, with each length at least $R^3$ times its
+predecessor. Subscripts on $i,j,k,s,E,D$ now index the selected
+matches in increasing order. For any two of them,
+\begin{equation}\label{eq:spacing}
+             k_2\ge R^3k_1\ge R^2j_1,\qquad j_2\ge i_2\ge k_2 .
+\end{equation}
+
+\begin{lemma}\label{lem:planes}
+For sufficiently large $R,T$ a line through the origin contains
+at most one short-gap sample, and a plane through the origin contains
+at most two long-gap samples.
+\end{lemma}
+\begin{proof}
+For two short gaps on a line, subtracting $x$ times the first
+coordinate from the second gives
+\[
+        |E_1|\,|\beta^{j_2}-\beta^{i_2}|
+          =|E_2|\,|\beta^{j_1}-\beta^{i_1}|.
+\]
+The left side is at least $e^{-C_1j_1}(\beta-1)\beta^{i_2}$,
+whereas the right side is at most $C_0\beta^{j_1}$. This contradicts
+\eqref{eq:spacing} for large $R$.
+
+For three long gaps divide row $r$ by $\beta^{j_r}$ and replace
+the last column by $x$ times the difference of the first two
+columns minus the last column. The rows become
+\[
+         (1,z_r,w_r),\qquad z_r=\beta^{-s_r},\qquad
+                              w_r=\beta^{-j_r}E_r.
+\]
+These operations preserve vanishing of the determinant.
+Since $s_3\ge\rho k_3\ge\rho R^2j_2$ and $s_2\le j_2$, we have
+$z_3\le z_2/2$ for large $R$. In the expansion along the last
+column the first term therefore has modulus at least
+\[
+ \tfrac12 e^{-C_1j_1}\beta^{-j_1+i_2-j_2}.
+\]
+The other two terms together have modulus at most
+$2C_0\beta^{-j_2}$ since $0<z_r<1$. Again $i_2\ge R^2j_1$ makes
+cancellation impossible. No estimate on the height of a plane
+is needed.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{th:steering} and \ref{th:greedy}]
+Choose a constant $0<\gamma\le1$ to be fixed below and set
+\[
+ R=\left\lfloor\gamma\frac{\sqrt{\log T}}{\log\log T}\right\rfloor,
+ \qquad k_\nu=\lceil T^{a'}\rceil R^{3\nu}\quad(\nu=0,1,\ldots).
+\]
+Retain all $k_\nu\le T^b$. As $T$ tends to infinity, $R$ tends to infinity
+and eventually $(R+1)T^b\le T$. If each retained length satisfies
+$P_W(k_\nu)\le(R-1)k_\nu$, we can choose a match at each length.
+In Lemma~\ref{lem:interval} the threshold $CRB$ is
+$O(R(1+HT^a))=o(T^{a'})$. Thus the later start $j$ of every selected match exceeds it.
+By \eqref{eq:spacing} the levels are separated even before we
+partition the matches into the two systems.
+
+Lemmas~\ref{lem:interval}, \ref{lem:weights} and \ref{lem:planes}
+give at most $C_2R^2\log R$ samples in total. On the other hand,
+the number of retained lengths is at least
+\[
+  \frac{(b-a')\log T-\log2}{3\log R}.
+\]
+Consequently $(b-a')\log T-\log2\le3C_2R^2(\log R)^2
+\le3C_2\gamma^2\log T$. Since $C_2$ is independent of $\gamma$,
+we can choose $3C_2\gamma^2<(b-a')/2$, a contradiction.
+Some retained length therefore has more than $(R-1)k_\nu$ factors.
+For large $T$ this proves \eqref{eq:gain} with $c=\gamma/2$.
+\end{proof}
+
+\begin{remark}
+The field and base restrictions enter at different steps. A varying
+input of unbounded degree need not admit a common field for the
+interval theorem. In the greedy case another expanding conjugate
+could contribute a positive multiple of $j$ to the logarithmic
+bounds for $D$, exceeding the saving of order $k$. A nonintegral
+base could cause a similar loss at a finite place.
+\end{remark}
+
+\subsection*{Formalization}
+The \href{https://github.com/akim330/rational-powers-and-expansions/blob/v2026.12.14/Research/quantitative-records/README.md}{\underline{statement guide}} matches the results below to their Lean declarations.
+The \href{https://raw.githubusercontent.com/akim330/rational-powers-and-expansions/v2026.12.14/docs/2026-12-14/quantitative-records.zip}{\underline{proof archive}} includes the sources and instructions for checking the proofs.
+
+The Lean supplement proves both finite-record theorems and
+Corollary~\ref{cor:infinite}. It uses relative heights and counts
+the infinite places with multiplicity. The estimate for the
+threshold retains the product of the inverse saving and the
+height bound. The supplement includes an adaptation of R.~Stephan's
+Lean proof of the simultaneous interval theorem and its prerequisites.
+
+\subsection*{Use of artificial intelligence}
+GPT-6.3 Astra was used extensively in developing the mathematical
+arguments, formalizing the proofs in Lean, and preparing the manuscript.
+
+\begin{thebibliography}{99}
+\bibitem{AB} B.~Adamczewski and Y.~Bugeaud,
+\href{https://doi.org/10.4007/annals.2007.165.547}{On the complexity of algebraic numbers I. Expansions in integer bases},
+\emph{Ann. of Math.} (2) \textbf{165} (2007), 547--565.
+
+\bibitem{BE} Y.~Bugeaud and J.-H.~Evertse,
+\href{https://doi.org/10.4064/aa133-3-3}{On two notions of complexity of algebraic numbers},
+\emph{Acta Arith.} \textbf{133} (2008), 221--250.
+
+\bibitem{EF} J.-H.~Evertse and R.~G.~Ferretti,
+\href{https://annals.math.princeton.edu/2013/177-2/p04}{A further improvement of the Quantitative Subspace Theorem},
+\emph{Ann. of Math.} (2) \textbf{177} (2013), 513--590.
+
+\bibitem{Goel} D.~Goel,
+The block complexity of algebraic numbers is effectively superlinear,
+\href{https://hexagonmath.org/2612.01123v1}{Hexagon 2612.01123v1} (2026).
+
+\bibitem{CA} \emph{Critical arcs for powers of rational numbers},
+companion preprint, 2026.
+
+\bibitem{FT} \emph{Finite tails and transcendence in algebraic bases},
+companion preprint, 2026.
+
+\bibitem{Steering} R.~Stephan,
+Superlinear complexity of the $(3/2)^n$ steering word,
+\href{https://arxiv.org/abs/2607.11648}{arXiv:2607.11648} (2026).
+
+\bibitem{Quarter} R.~Stephan,
+The exponent $1/4$ in three complexity bounds: integer bases, continued
+fractions, and the $(3/2)^n$ steering word,
+\href{https://arxiv.org/abs/2610.30937}{arXiv:2610.30937} (2026).
+
+\bibitem{Weights} R.~Stephan,
+The Evertse--Ferretti interval result for a set of weights, and the
+exponent $1/2$ in three complexity bounds,
+\href{https://arxiv.org/abs/2611.16536}{arXiv:2611.16536} (2026).
+\end{thebibliography}
+\end{document}

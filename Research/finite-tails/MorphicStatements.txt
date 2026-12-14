@@ -1,0 +1,77 @@
+def Cobham.Begins.{u_1} : {A : Type u_1} → (ℕ → A) → List A → Prop :=
+fun {A} w v => ∀ (i : ℕ) (hi : i < v.length), v[i] = w i
+def Cobham.incidence : {A : Type} → [DecidableEq A] → (A → List A) → Matrix A A ℂ :=
+fun {A} [DecidableEq A] σ => Matrix.of fun a b => ↑(List.count b (σ a))
+def Cobham.factorAt : {A : Type} → (ℕ → A) → (n : ℕ) → ℕ → Fin n → A :=
+fun {A} w n i r => w (i + ↑r)
+def Cobham.complexity : {A : Type} → (ℕ → A) → ℕ → ℕ :=
+fun {A} w n => (Set.range (Cobham.factorAt w n)).ncard
+def Cobham.tailSeries : {A : Type} → ℂ → (A → ℂ) → (ℕ → A) → ℕ → ℂ :=
+fun {A} t f w j => ∑' (k : ℕ), f (w (j + k)) * t ^ k
+@[reducible] def Cobham.digitTails : ℂ → (ℕ → ℂ) → ℕ → ℂ :=
+fun t d => Cobham.tailSeries t id d
+def Cobham.LocallyDetermined : ℂ → (ℕ → ℂ) → Prop :=
+fun t d =>
+  ∃ n, ∀ (i j : ℕ), Cobham.factorAt d n i = Cobham.factorAt d n j → Cobham.digitTails t d i = Cobham.digitTails t d j
+def Cobham.DigitAgreement : ℂ → (ℕ → ℂ) → Prop :=
+fun t d =>
+  let F := IntermediateField.adjoin ℚ (insert t (Set.range d));
+  have τ := ⟨t, ⋯⟩;
+  have u := fun j => ⟨d j, ⋯⟩;
+  ∃ (hx : Cobham.digitTails t d 0 ∈ F),
+    ∀ (v : AbsoluteValue ↥F ℝ),
+      v τ < 1 →
+        HasSum (fun j => (algebraMap (↥F) v.Completion) (u j * τ ^ j))
+          ((algebraMap (↥F) v.Completion) ⟨Cobham.digitTails t d 0, hx⟩)
+def Cobham.TailCriterion : ℂ → (ℕ → ℂ) → Prop :=
+fun t d =>
+  (IsAlgebraic ℚ (Cobham.digitTails t d 0) ↔ (Set.range (Cobham.digitTails t d)).Finite) ∧
+    ((Set.range (Cobham.digitTails t d)).Finite ↔ Cobham.LocallyDetermined t d) ∧
+      (IsAlgebraic ℚ (Cobham.digitTails t d 0) → Cobham.DigitAgreement t d)
+Cobham.Morphic.end_representatives {A : Type} (σ : A → List A) [Fintype A] :
+  ∃ C,
+    ∀ (n j : ℕ),
+      ∃ i < C * (n + 1),
+        ∀ (u : List A),
+          List.take n (Cobham.Morphic.imageWord σ j u) = List.take n (Cobham.Morphic.imageWord σ i u) ∧
+            List.take n (Cobham.Morphic.imageWord σ j u).reverse = List.take n (Cobham.Morphic.imageWord σ i u).reverse
+Cobham.morphic_coded_quadratic {A : Type} [Fintype A] {σ : A → List A} {w : ℕ → A} [DecidableEq A]
+  (fixed : ∀ (v : List A), Cobham.Begins w v → Cobham.Begins w (List.flatMap σ v)) (occurs : ∀ (a : A), ∃ i, w i = a)
+  (growth : 1 < spectralRadius ℂ (Cobham.incidence σ)) {B : Type} (f : A → B) :
+  ∃ C, ∀ n ≥ 2, Cobham.complexity (f ∘ w) n ≤ C * n ^ 2
+Cobham.morphic_finite_tails {A : Type} [Fintype A] {σ : A → List A} {w : ℕ → A} [DecidableEq A]
+  (fixed : ∀ (v : List A), Cobham.Begins w v → Cobham.Begins w (List.flatMap σ v)) (occurs : ∀ (a : A), ∃ i, w i = a)
+  (growth : 1 < spectralRadius ℂ (Cobham.incidence σ)) (f : A → ℂ) (digits : ∀ (a : A), IsAlgebraic ℚ (f a)) {β : ℂ}
+  (alg : IsAlgebraic ℚ β) (big : 1 < ‖β‖) : Cobham.TailCriterion β⁻¹ (f ∘ w)
+Cobham.spectral_cobham {A : Type} [Fintype A] [DecidableEq A] {σ : A → List A} {w : ℕ → A}
+  (fixed : ∀ (v : List A), Cobham.Begins w v → Cobham.Begins w (List.flatMap σ v)) (occurs : ∀ (a : A), ∃ i, w i = a)
+  (growth : 1 < spectralRadius ℂ (Cobham.incidence σ)) (f : A → ℤ) {β : ℂ} (alg : IsAlgebraic ℚ β) (big : 1 < ‖β‖) :
+  have x := ∑' (j : ℕ), ↑(f (w j)) * β⁻¹ ^ j;
+  x ∈ ℚ⟮β⟯ ∨ Transcendental ℚ x
+'Cobham.discount_at_place' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.no_separation_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.varying_route_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Morphic.split' depends on axioms: [propext, Quot.sound]
+'Cobham.Morphic.single' depends on axioms: [propext]
+'Cobham.Morphic.append' depends on axioms: [propext]
+'Cobham.Morphic.cons' depends on axioms: [propext]
+'Cobham.Morphic.death_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Morphic.lead_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Morphic.first_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Morphic.lead_iter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Morphic.lead_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Morphic.cycle_growth' depends on axioms: [propext, Quot.sound]
+'Cobham.Morphic.next_take' depends on axioms: [propext, Quot.sound]
+'Cobham.Morphic.stable_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Morphic.reverse_iter' depends on axioms: [propext, Quot.sound]
+'Cobham.Morphic.repeat_period' depends on axioms: [propext, Quot.sound]
+'Cobham.Morphic.end_representatives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Morphic.locate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Morphic.cut_eq' depends on axioms: [propext]
+'Cobham.Morphic.crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Morphic.in_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Morphic.quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.morphic_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.morphic_coded_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.presented_polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.morphic_finite_tails' depends on axioms: [propext, Classical.choice, Quot.sound]

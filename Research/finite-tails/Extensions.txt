@@ -1,0 +1,143 @@
+def Cobham.Begins.{u_1} : {A : Type u_1} → (ℕ → A) → List A → Prop :=
+fun {A} w v => ∀ (i : ℕ) (hi : i < v.length), v[i] = w i
+def Cobham.BlockImage : {A B : Type} → (A → List B) → (ℕ → A) → (ℕ → B) → Prop :=
+fun {A B} τ w d => ∀ (v : List A), Cobham.Begins w v → Cobham.Begins d (List.flatMap τ v)
+def Cobham.incidence : {A : Type} → [DecidableEq A] → (A → List A) → Matrix A A ℂ :=
+fun {A} [DecidableEq A] σ => Matrix.of fun a b => ↑(List.count b (σ a))
+def Cobham.TailCriterion : ℂ → (ℕ → ℂ) → Prop :=
+fun t d =>
+  (IsAlgebraic ℚ (Cobham.digitTails t d 0) ↔ (Set.range (Cobham.digitTails t d)).Finite) ∧
+    ((Set.range (Cobham.digitTails t d)).Finite ↔ Cobham.LocallyDetermined t d) ∧
+      (IsAlgebraic ℚ (Cobham.digitTails t d 0) → Cobham.DigitAgreement t d)
+@[reducible] def Cobham.digitTails : ℂ → (ℕ → ℂ) → ℕ → ℂ :=
+fun t d => Cobham.tailSeries t id d
+def Cobham.tailSeries : {A : Type} → ℂ → (A → ℂ) → (ℕ → A) → ℕ → ℂ :=
+fun {A} t f w j => ∑' (k : ℕ), f (w (j + k)) * t ^ k
+def Cobham.DigitAgreement : ℂ → (ℕ → ℂ) → Prop :=
+fun t d =>
+  let F := IntermediateField.adjoin ℚ (insert t (Set.range d));
+  have τ := ⟨t, ⋯⟩;
+  have u := fun j => ⟨d j, ⋯⟩;
+  ∃ (hx : Cobham.digitTails t d 0 ∈ F),
+    ∀ (v : AbsoluteValue ↥F ℝ),
+      v τ < 1 →
+        HasSum (fun j => (algebraMap (↥F) v.Completion) (u j * τ ^ j))
+          ((algebraMap (↥F) v.Completion) ⟨Cobham.digitTails t d 0, hx⟩)
+def Cobham.LocallyDetermined : ℂ → (ℕ → ℂ) → Prop :=
+fun t d =>
+  ∃ n, ∀ (i j : ℕ), Cobham.factorAt d n i = Cobham.factorAt d n j → Cobham.digitTails t d i = Cobham.digitTails t d j
+def Cobham.BinaryTower.φ : Bool → List Bool :=
+fun x =>
+  match x with
+  | false => [true, false, false]
+  | true => [true, false, false, true]
+def Cobham.BinaryTower.layer : ℕ → List Bool :=
+fun x => Nat.brecOn x Cobham.BinaryTower.layer._f
+def Cobham.BinaryTower.prefixWord : ℕ → List Bool :=
+fun x => Nat.brecOn x Cobham.BinaryTower.prefixWord._f
+def Cobham.BinaryTower.Output : (Bool → List ℂ) → (ℕ → ℂ) → Prop :=
+fun τ d => ∀ (n : ℕ), Cobham.Begins d (List.flatMap τ (Cobham.BinaryTower.prefixWord n))
+def Cobham.BinaryTower.periodic : ℂ → List ℂ → ℂ :=
+fun t U => Cobham.value id t U / (1 - t ^ U.length)
+def Cobham.BinaryTower.radixWord : List ℕ → List ℂ :=
+fun U => List.map (fun i => ↑i) U
+def Cobham.Squares.word : ℕ → Bool :=
+fun n => decide (∃ m, m ^ 2 = n)
+Cobham.Squares.repeat_bound {a b L : ℕ} {U : List Bool} (first : Cobham.Squares.occurs a U)
+  (next : Cobham.Squares.occurs b U) (later : a < b) (le : a ≤ L) : U.length ≤ 4 * L.sqrt + 4
+Cobham.Squares.no_templates {I : Type} [Fintype I] (N : ℕ → ℕ) (inc : StrictMono N) (pos : ∀ (k : ℕ), 0 < N k)
+  (U : I → ℕ → List Bool) (short : ∀ (i : I), (fun k => ↑(U i k).length) =O[Filter.atTop] fun k => ↑(N k)) :
+  ¬∀ (B : ℕ),
+      1 ≤ B →
+        ∃ C,
+          ∀ᶠ (k : ℕ) in Filter.atTop,
+            ∃ l,
+              l.length ≤ C ∧
+                have V := List.flatMap (fun i => U i k) l;
+                B * N k ≤ V.length ∧ Cobham.Begins Cobham.Squares.word V
+def Cobham.value.{u_1, u_2} : {A : Type u_1} → {K : Type u_2} → [CommSemiring K] → (A → K) → K → List A → K :=
+fun {A} {K} [CommSemiring K] digit t x => List.brecOn x (Cobham.value._f digit t)
+Cobham.block_image_unique {A B : Type} {τ : A → List B} (ne : ∀ (a : A), τ a ≠ []) (w : ℕ → A) :
+  ∃! d, Cobham.BlockImage τ w d
+Cobham.block_image_tails_of_weight {A : Type} [Fintype A] {σ : A → List A} {w : ℕ → A}
+  (fixed : ∀ (u : List A), Cobham.Begins w u → Cobham.Begins w (List.flatMap σ u)) (occurs : ∀ (a : A), ∃ i, w i = a)
+  {e : A → ℂ} {μ : ℂ} (eig : Cobham.Eigenweight σ e μ) (nz : ∃ a, e a ≠ 0) (high : 1 < ‖μ‖) (τ : A → List ℂ)
+  (ne : ∀ (a : A), τ a ≠ []) (digits : ∀ (a : A), ∀ z ∈ τ a, IsAlgebraic ℚ z) {d : ℕ → ℂ}
+  (output : Cobham.BlockImage τ w d) {β : ℂ} (alg : IsAlgebraic ℚ β) (big : 1 < ‖β‖) :
+  (Set.range d).Finite ∧
+    (∀ (i : ℕ), IsAlgebraic ℚ (d i)) ∧ (∃ C, ∀ n ≥ 2, Cobham.complexity d n ≤ C * n ^ 2) ∧ Cobham.TailCriterion β⁻¹ d
+Cobham.morphic_block_image {A : Type} [Fintype A] {σ : A → List A} {w : ℕ → A} [DecidableEq A]
+  (fixed : ∀ (u : List A), Cobham.Begins w u → Cobham.Begins w (List.flatMap σ u)) (occurs : ∀ (a : A), ∃ i, w i = a)
+  (growth : 1 < spectralRadius ℂ (Cobham.incidence σ)) (τ : A → List ℂ) (ne : ∀ (a : A), τ a ≠ [])
+  (digits : ∀ (a : A), ∀ z ∈ τ a, IsAlgebraic ℚ z) {d : ℕ → ℂ} (output : Cobham.BlockImage τ w d) {β : ℂ}
+  (alg : IsAlgebraic ℚ β) (big : 1 < ‖β‖) : Cobham.TailCriterion β⁻¹ d
+Cobham.BinaryTower.output_unique (τ : Bool → List ℂ) (ne : ∀ (a : Bool), τ a ≠ []) : ∃! d, Cobham.BinaryTower.Output τ d
+Cobham.BinaryTower.finite_tails (τ : Bool → List ℂ) (ne : ∀ (a : Bool), τ a ≠ [])
+  (digits : ∀ (a : Bool), ∀ z ∈ τ a, IsAlgebraic ℚ z) {d : ℕ → ℂ} (hd : Cobham.BinaryTower.Output τ d) {β : ℂ}
+  (alg : IsAlgebraic ℚ β) (big : 1 < ‖β‖) : Cobham.TailCriterion β⁻¹ d
+Cobham.BinaryTower.sum_of_fixed {t : ℂ} {d : ℕ → ℂ} {τ : Bool → List ℂ} (ne : ∀ (a : Bool), τ a ≠ [])
+  (hd : Cobham.BinaryTower.Output τ d) (nt : t ≠ 0) (sm : ‖t‖ < 1) (z : ℂ)
+  (h : ∀ (b : Bool), Cobham.BinaryTower.act t (τ b) z = z) : Cobham.digitTails t d 0 = z
+Cobham.BinaryTower.algebraic_iff {β : ℂ} {d : ℕ → ℂ} {τ : Bool → List ℂ} (ne : ∀ (a : Bool), τ a ≠ [])
+  (digits : ∀ (a : Bool), ∀ z ∈ τ a, IsAlgebraic ℚ z) (hd : Cobham.BinaryTower.Output τ d) (alg : IsAlgebraic ℚ β)
+  (big : 1 < ‖β‖) :
+  IsAlgebraic ℚ (Cobham.digitTails β⁻¹ d 0) ↔
+    Cobham.BinaryTower.periodic β⁻¹ (τ false) = Cobham.BinaryTower.periodic β⁻¹ (τ true)
+Cobham.BinaryTower.radix_algebraic_iff {b : ℕ} (hb : 1 < b) (τ : Bool → List ℕ) (ne : ∀ (a : Bool), τ a ≠ [])
+  (digits : ∀ (a : Bool), ∀ z ∈ τ a, z < b) {d : ℕ → ℂ}
+  (hd : Cobham.BinaryTower.Output (Cobham.BinaryTower.radixWord ∘ τ) d) :
+  IsAlgebraic ℚ (Cobham.digitTails (↑b)⁻¹ d 0) ↔ τ false ++ τ true = τ true ++ τ false
+'Cobham.BinaryTower.periodic_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.radix_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.radix_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.radix_algebraic_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Squares.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Squares.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Squares.repeat_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Squares.total_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Squares.square_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Squares.no_templates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.begins_shorter' does not depend on any axioms
+'Cobham.begins_order' depends on axioms: [propext, Quot.sound]
+'Cobham.stream_of_chain' depends on axioms: [Classical.choice, Quot.sound]
+'Cobham.initial_length' depends on axioms: [propext]
+'Cobham.initial_begins' depends on axioms: [propext]
+'Cobham.nonerasing_length' depends on axioms: [propext, Quot.sound]
+'Cobham.block_image_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.occurs_in_prefix' does not depend on any axioms
+'Cobham.Expansion.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Expansion.tagged_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Expansion.leading' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Expansion.intertwine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Expansion.total_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Expansion.eigen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Expansion.tagged_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Expansion.read_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.block_image_tails_of_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.morphic_block_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.shifted_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.grows' depends on axioms: [propext, Quot.sound]
+'Cobham.BinaryTower.nested' depends on axioms: [propext]
+'Cobham.BinaryTower.output_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.peel' depends on axioms: [propext]
+'Cobham.BinaryTower.next_marked' depends on axioms: [propext]
+'Cobham.BinaryTower.marked_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.finite_tails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.act_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.act_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.at_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.same_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.next_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.next_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.layer_eq' depends on axioms: [propext, Quot.sound]
+'Cobham.BinaryTower.before_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.piece_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.descend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.starts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.output_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.common_of_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.fixed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.sum_of_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.periodic_algebraic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.BinaryTower.algebraic_iff' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,79 @@
+% This single-page guide uses the manuscript numbers and notation of the December 14 release.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=0.92in,right=0.92in,top=0.73in,bottom=0.72in]{geometry}
+\usepackage{amsmath,amssymb,xcolor,microtype}
+% Teal marks each section and clickable destinations in the guide.
+\definecolor{ink}{HTML}{184C53}
+\definecolor{link}{HTML}{116775}
+\definecolor{rulegray}{HTML}{A2B9B7}
+\usepackage[colorlinks=true,urlcolor=link,pdftitle={Rational powers and expansions in algebraic bases}]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+% Give the three short summaries room while keeping all the links on one page.
+\linespread{1.09}
+\setlength{\emergencystretch}{1.5em}
+% Link each paper and its Lean guide to the same tagged release.
+\newcommand{\paper}[3]{\par\vspace{10pt}%
+  {\color{rulegray}\hrule height 0.55pt}\vspace{10pt}%
+  {\color{ink}\large\bfseries #1\enspace #2}\hfill
+  {\small\href{https://github.com/akim330/rational-powers-and-expansions/blob/v2026.12.14/Papers/#3.pdf}{Paper}%
+   \enspace$\cdot$\enspace\href{https://github.com/akim330/rational-powers-and-expansions/blob/v2026.12.14/Research/#3/README.md}{Lean proofs}}\par}
+\begin{document}
+{\color{ink}\small\scshape Reading guide\hfill 14 December 2026}\par
+\vspace{3pt}
+{\LARGE\bfseries Rational powers and expansions in algebraic bases}\par
+\vspace{2pt}
+How much can we learn about a number from the blocks of digits that repeat?
+The first two papers use repetitions to study the orbit of a point on a circle
+and the value of an infinite series. The third counts blocks in a finite record.
+Each paper can be read independently.
+
+\paper{01}{How often must an orbit escape an arc?}{critical-arcs}
+Start at $2^m$ and multiply repeatedly by $5/2$. The first $m+1$ values are
+integers. Could a nonzero starting value keep all the fractional parts in
+a closed arc of length $1/5$ forever?
+
+\textbf{Theorem 1.1 and Corollary 1.2.}
+For coprime integers $p>q\ge2$ and real $\xi\ne0$, the orbit
+$\xi(p/q)^j\bmod 1$ leaves every closed arc of length $1/p$ infinitely often.
+For all sufficiently large $N$, at least $c_{p,q}\log N$ of the first $N$ points
+lie outside each such arc. The cutoff may depend on $\xi$ and is uniform in the arc.
+
+Read \S\S1--2 for the answer to the question of
+\href{https://doi.org/10.4064/aa-70-2-125-147}{Flatto, Lagarias and Pollington}.
+The proof turns confinement into a condition on a binary word. Any two blocks
+of equal length differ by at most one in their counts of ones.
+For $3/2$ the width is $1/3$. Mahler's question at width $1/2$ remains open.
+
+\paper{02}{When can a digit series be algebraic?}{finite-tails}
+In base $\varphi=(1+\sqrt5)/2$, the blocks $100$ and $011$ have the same value
+since $1=\varphi^{-1}+\varphi^{-2}$. Concatenating either block at each step
+gives the same algebraic value, even when the sequence of choices is aperiodic.
+
+\textbf{Theorems 1.1 and 1.2.}
+Let $\beta$ be algebraic with $|\beta|>1$ and $u$ a word over a finite set
+of algebraic digits. Put $T_j=\sum_{k\ge0}u_{j+k}\beta^{-k}$.
+If, for some $C$ and arbitrarily large $n$, the word has at most $Cn$ distinct
+blocks of length $n$, then $T_0$ is algebraic exactly when the $T_j$ take
+finitely many values. The same criterion holds for codings of morphic fixed points
+when the incidence matrix on the occurring letters has spectral radius greater
+than one. For integer digits this gives a dichotomy between membership in
+$\mathbb Q(\beta)$ and transcendence. Sections 5--6 treat greedy expansions, dendric shifts and Sturmian words.
+
+\paper{03}{How many blocks occur in a finite record?}{quantitative-records}
+\textbf{Theorems 1.1 and 1.2.}
+Fix $0<a<b<1$. For every sufficiently large admissible record of length $T$,
+some $T^a\le k\le T^b$ gives more than $ck\sqrt{\log T}/\log\log T$
+distinct blocks of length $k$. The length $k$ may depend on the record.
+
+The records are the errors $qg_{j+1}-pg_j$ for integer approximations to
+$x(p/q)^j$ with bounded remainders, or greedy digits in integer, Pisot or Salem
+bases before any remainder repeats. In both cases $x$ may vary in a fixed
+number field subject to a height bound.
+
+\vfill
+{\color{rulegray}\hrule height 0.55pt}\vspace{5pt}
+{\small Each Lean archive includes the paper, its source, a guide to the formal statements
+and verification instructions. Each paper describes the use of AI before the references.}\par
+\end{document}

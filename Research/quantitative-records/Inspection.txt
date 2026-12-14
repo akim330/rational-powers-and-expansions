@@ -1,0 +1,124 @@
+import Proofs.NumberTheory.RecordResults
+
+-- Read the definitions and statements before inspecting transitive axioms.
+#print CriticalArc.recordFactors
+#print CriticalArc.digit
+#print CriticalArc.Records.horner
+#check CriticalArc.Records.steering_match
+#check CriticalArc.Records.greedy_match
+#print axioms CriticalArc.Records.match_inside
+#print axioms CriticalArc.Records.propagate
+#print axioms CriticalArc.Records.small_form
+#print axioms CriticalArc.Records.steering_match
+#print axioms CriticalArc.Records.greedy_match
+#print CriticalArc.Records.Gain
+#print CriticalArc.Records.steeringWords
+#print CriticalArc.Records.greedyWords
+#print CriticalArc.Records.SmallConjugates
+#print CriticalArc.Records.InfiniteGain
+#print Cobham.complexity
+#check CriticalArc.Records.domain_grid_count
+#check CriticalArc.Records.abundant_grid
+#check CriticalArc.Records.no_line
+#check CriticalArc.Records.no_plane
+#check CriticalArc.Records.Scheme.count_matches
+#check CriticalArc.Records.gain_of_evidence
+#check CriticalArc.Records.steering_gain
+#check CriticalArc.Records.greedy_gain
+#check CriticalArc.Records.steering_infinite
+#check CriticalArc.Records.greedy_infinite
+#print axioms CriticalArc.Records.grid_separation
+#print axioms CriticalArc.Records.steering_grid
+#print axioms CriticalArc.Records.interval_card
+#print axioms CriticalArc.Records.two_of_no_triple
+#print axioms CriticalArc.Records.cover_count
+#print axioms CriticalArc.Records.domain_grid_count
+#print axioms CriticalArc.Records.eventually_log_small
+#print axioms CriticalArc.Records.grid_cost
+#print axioms CriticalArc.Records.grid_inside
+#print axioms CriticalArc.Records.abundant_grid
+#print axioms CriticalArc.Records.gain_of_grid_bound
+#print axioms CriticalArc.Records.zero_det
+#print axioms CriticalArc.Records.no_line
+#print axioms CriticalArc.Records.impossible_triangle
+#print axioms CriticalArc.Records.normalize_row
+#print axioms CriticalArc.Records.no_plane
+#print axioms CriticalArc.Records.residual_norm
+#print axioms CriticalArc.Records.powers_no_plane
+#print axioms CriticalArc.Records.powers_no_line
+#print axioms CriticalArc.Records.long_independent
+#print axioms CriticalArc.Records.short_independent
+#print axioms CriticalArc.Records.level_eq
+#print axioms CriticalArc.Records.power_eval
+#print axioms CriticalArc.Records.diff_eval
+#print axioms CriticalArc.Records.LocalBounds.long_domain
+#print axioms CriticalArc.Records.LocalBounds.short_domain
+#print axioms CriticalArc.Records.mass_le
+#print axioms CriticalArc.Records.mass_log
+#print axioms CriticalArc.Records.weight_eq_mass
+#print axioms CriticalArc.Records.long_mass
+#print axioms CriticalArc.Records.short_mass
+#print axioms CriticalArc.Records.budget_of_majorant
+#print axioms CriticalArc.Records.chain_order
+#print axioms CriticalArc.Records.cut_separated
+#print axioms CriticalArc.Records.sample_order
+#print axioms CriticalArc.Records.delta_ratio
+#print axioms CriticalArc.Records.eventual_sample_order
+#print axioms CriticalArc.Records.approximation_height
+#print axioms CriticalArc.Records.early_lower
+#print axioms CriticalArc.Records.early_product
+#print axioms CriticalArc.Records.early_uniform
+#print axioms CriticalArc.Records.reduced_multiple
+#print axioms CriticalArc.Records.multiple_height
+#print axioms CriticalArc.Records.steering_nonzero
+#print axioms CriticalArc.Records.entries_height
+#print axioms CriticalArc.Records.long_height
+#print axioms CriticalArc.Records.short_height
+#print axioms CriticalArc.Records.cap_at
+#print axioms CriticalArc.Records.both_budgets
+#print axioms CriticalArc.Records.threshold_scale
+#print axioms CriticalArc.Records.uniform_domains
+#print axioms CriticalArc.Records.Scheme.ready_eventually
+#print axioms CriticalArc.Records.Scheme.Match.envelope
+#print axioms CriticalArc.Records.Scheme.Match.normalize
+#print axioms CriticalArc.Records.Scheme.Match.long_saving
+#print axioms CriticalArc.Records.Scheme.Match.short_saving
+#print axioms CriticalArc.Records.Scheme.Match.gap
+#print axioms CriticalArc.Records.Scheme.Match.apart
+#print axioms CriticalArc.Records.Scheme.count_matches
+#print axioms CriticalArc.Records.ratio_small
+#print axioms CriticalArc.Records.power_margin
+#print axioms CriticalArc.Records.window_gain
+#print axioms CriticalArc.Records.infinity_eval
+#print axioms CriticalArc.Records.finite_eval
+#print axioms CriticalArc.Records.difference_height
+#print axioms CriticalArc.Records.envelope_mass
+#print axioms CriticalArc.Records.transport
+#print axioms CriticalArc.Records.normal_over
+#print axioms CriticalArc.Records.fixes_base
+#print axioms CriticalArc.Records.map_digits
+#print axioms CriticalArc.Records.digits_real
+#print axioms CriticalArc.Records.digits_integral
+#print axioms CriticalArc.Records.integral_bound
+#print axioms CriticalArc.Records.digits_tame
+#print axioms CriticalArc.Records.greedy_bounds
+#print axioms CriticalArc.Records.coefficients
+#print axioms CriticalArc.Records.Evidence.toMatch
+#print axioms CriticalArc.Records.absorb_errors
+#print axioms CriticalArc.Records.gain_of_evidence
+#print axioms CriticalArc.Records.error_norm
+#print axioms CriticalArc.Records.steering_evidence
+#print axioms CriticalArc.Records.greedy_evidence
+#print axioms CriticalArc.Records.steering_gain
+#print axioms CriticalArc.Records.greedy_gain
+#print axioms CriticalArc.Records.count_le_infinite
+#print axioms CriticalArc.Records.log_powers
+#print axioms CriticalArc.Records.Gain.infinite
+#print axioms CriticalArc.Records.input_field
+#print axioms CriticalArc.Records.fixed_height
+#print axioms CriticalArc.Records.steering_infinite
+#print axioms CriticalArc.Records.distinct_of_aperiodic
+#print axioms CriticalArc.Records.greedy_infinite
+#print axioms NumberField.FormSystem.exists_intervals_cover_family
+#print axioms NumberField.FormSystem.intervalCount_le
+#print axioms NumberField.exists_forall_mem_interval_approxDomain_ef_family

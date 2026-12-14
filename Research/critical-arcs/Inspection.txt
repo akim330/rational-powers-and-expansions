@@ -1,0 +1,15 @@
+import Proofs.NumberTheory.LiftEntropy
+
+-- Read the definitions and statements before inspecting transitive axioms.
+#print CriticalArc.Entropy.entropy
+#print CriticalArc.Entropy.exceptional
+#check CriticalArc.Entropy.dimension
+#check CriticalArc.Entropy.dimension_zero
+#print axioms CriticalArc.Entropy.end_lift
+#print axioms CriticalArc.Entropy.cylinder_diam
+#print axioms CriticalArc.Entropy.level_cost
+#print axioms CriticalArc.Entropy.represented_null
+#print axioms CriticalArc.Entropy.finite_factors
+#print axioms CriticalArc.Entropy.null_above
+#print axioms CriticalArc.Entropy.dimension
+#print axioms CriticalArc.Entropy.dimension_zero

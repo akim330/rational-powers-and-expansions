@@ -1,0 +1,1426 @@
+% Self-contained source for AMS-LaTeX. All references are included below.
+\documentclass[11pt,reqno,letterpaper]{amsart}
+\usepackage[letterpaper,textwidth=6.0in,textheight=8.85in,centering,headheight=15pt,headsep=17pt]{geometry}
+\usepackage{amssymb,mathtools,microtype}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+% Results share a counter within each section. Parentheses identify equations.
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\numberwithin{equation}{section}
+% Number systems and the two integer rounding operations used in the text.
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\setlength{\emergencystretch}{1.2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+% D is a digit alphabet, whereas A may also carry a substitution.
+\newcommand{\alg}{\overline{\mathbb Q}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\T}{\mathbb T}
+% The evaluation of a word starts at exponent zero. The ring R in
+% Section 2 contains all integral powers whose exponents grow linearly.
+\newcommand{\word}[1]{[#1]_t}
+\newcommand{\R}{\mathcal R}
+\hypersetup{pdftitle={Finite tails and transcendence in algebraic bases}}
+\begin{document}
+\title[Finite tails and transcendence]{Finite tails and transcendence in algebraic bases}
+% These first-page links point to the exact Lean declarations for this edition.
+\thanks{Lean proofs of \href{https://github.com/akim330/rational-powers-and-expansions/blob/v2026.12.14/Proofs/NumberTheory/TailCharacterization.lean\#L113}{\underline{Theorem~1.1}} and
+\href{https://github.com/akim330/rational-powers-and-expansions/blob/v2026.12.14/Proofs/NumberTheory/MorphicTails.lean\#L106}{\underline{Theorem~1.2}}.\enspace
+\href{https://github.com/akim330/rational-powers-and-expansions/blob/v2026.12.14/Research/finite-tails/README.md}{\underline{Verification guide}}.}
+\date{December 14, 2026}
+\subjclass[2020]{Primary 11J81, 11J87; Secondary 11A63, 37B10, 68R15}
+\keywords{Algebraic bases, morphic words, factor complexity, dendric shifts, Sturmian words}
+\begin{abstract}
+Let $\beta$ be algebraic with $|\beta|>1$ and let $u$ be an infinite
+word on a finite alphabet of algebraic numbers. Suppose that for
+some $C$ and arbitrarily large $n$, at most $Cn$ distinct blocks
+of length $n$ occur in $u$. We prove that $\sum_{j\ge0}u_j\beta^{-j}$
+is algebraic if and only if the sums $\sum_{k\ge0}u_{j+k}\beta^{-k}$
+take only finitely many values as $j$ varies. The criterion extends
+to simultaneous expansions and to nonempty block images of fixed points
+of exponentially growing morphisms. For integer codings of these
+fixed points the value belongs to $\Q(\beta)$ or is transcendental.
+We also prove transcendence for nonconstant algebraic codings of
+minimal dendric shifts and linear independence for Sturmian words
+under a pairwise condition on their slopes.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+In an integer base $b\ge2$, a real number is rational if and only
+if its base-$b$ expansion is eventually periodic. For expansions
+of low complexity, Adamczewski and Bugeaud \cite{AB} showed that
+one can replace rationality by algebraicity. More precisely, if
+the expansion of an algebraic number contains at most $Cn$ distinct
+blocks of length $n$ for some fixed $C$ and arbitrarily large $n$,
+then it is eventually periodic.
+
+What takes the place of periodicity in an algebraic base? Consider
+$\varphi=(1+\sqrt5)/2$. Since $1=\varphi^{-1}+\varphi^{-2}$, the
+blocks $100$ and $011$ have the same value. We may choose either
+block independently at each step. Every resulting expansion, with
+the first digit at exponent zero, has the algebraic value
+$(1-\varphi^{-3})^{-1}$. Even a word of linear complexity obtained
+in this way can fail to be eventually periodic. For instance, choose
+the blocks according to a Sturmian word, a binary sequence with
+exactly $m+1$ distinct blocks of length $m$ for each $m\ge1$.
+Each length-$n$ block of the expansion is determined by its starting
+offset and at most $\lceil n/3\rceil+1$ consecutive choices. Conversely,
+reading every third digit starting with the first recovers the
+sequence of choices, which cannot be eventually periodic.
+
+Now delete the first $j$ digits and read the remaining expansion
+again from exponent zero. At a block boundary its value is always
+$(1-\varphi^{-3})^{-1}$. Inside a block only the remaining suffix
+of that block matters. Thus the normalized tails take finitely many
+values even when the digit sequence is aperiodic. Our first theorem
+shows that, under the same complexity hypothesis as in the integer
+case, finiteness of the set of tail values characterizes algebraicity.
+
+Throughout the paper $\beta\in\alg\subset\C$, $|\beta|>1$ and
+$t=\beta^{-1}$. For a finite or one-sided infinite word $u$ over a
+finite subset of $\alg$ put
+\[
+  [u]_t=\sum_{0\le j<|u|}u_jt^j,\qquad
+  T_j(u)=\sum_{k\ge0}u_{j+k}t^k\quad (|u|=\infty).
+\]
+Thus $x=[u]_t=T_0(u)$ and $T_j(u)=u_j+tT_{j+1}(u)$.
+Let $p_u(n)$ count the distinct factors of length $n$ in $u$, with
+$p_u(0)=1$. Put $F_u=\Q(t,\{u_j:j\ge0\})$ and $\N=\{0,1,\ldots\}$.
+
+\begin{theorem}[Finite tails]\label{th:main}
+Let $u=\sum_{i=1}^r c_i u^{(i)}$ be a termwise linear combination,
+where $r\ge1$, $c_i\in\alg$ and the $u^{(i)}$ are infinite words
+on finite algebraic alphabets. Suppose there is a constant $C$ such
+that, for arbitrarily large integers $n$,
+\begin{equation}\label{eq:common}
+                     p_{u^{(i)}}(n)\le Cn\qquad(1\le i\le r).
+\end{equation}
+Then the following conditions are equivalent.
+\begin{enumerate}
+\item[\rm(i)] $[u]_t$ is algebraic over $\Q$.
+\item[\rm(ii)] The set $\{T_j(u):j\ge0\}$ is finite.
+\item[\rm(iii)] For some $N\ge0$, equal length-$N$ factors at any two
+positions $i,j$ imply $T_i(u)=T_j(u)$.
+\end{enumerate}
+In this case $[u]_t\in F_u$ and the series has this sum in every
+completion of $F_u$ with $|t|_v<1$.
+\end{theorem}
+
+Taking $r=1$ and $c_1=1$ gives the assertion for a single word with
+$\liminf_{n\to\infty}p_u(n)/n<\infty$. For several words the lengths in
+\eqref{eq:common} must be common to all the components. Even when all
+components have linear complexity the combined word may have much
+larger complexity. We use this distinction for rotations of different
+slopes in Section~\ref{sec:slopes}. The field in the conclusion is
+generated by the actual digits of the sum and $t$.
+
+A morphism $\sigma:\A^*\to\A^*$ of a finite alphabet acts on words
+by concatenation. In speaking of an infinite fixed point $w$ we
+require that the concatenation $\sigma(w)$ be infinite and equal to
+$w$. Individual images may be empty. Restrict $\A$ to the letters
+occurring in $w$, and put $M_{ab}=|\sigma(a)|_b$, the number of
+occurrences of $b$ in $\sigma(a)$. This restriction is invariant under
+$\sigma$. We use the growth convention of Adamczewski, Cassaigne and
+Le Gonidec \cite[Definition~2.5]{ACL}.
+
+\begin{theorem}[Morphic fixed points]\label{th:morphic}
+Let $w$ be an infinite fixed point of $\sigma$. Suppose that $M$
+has spectral radius $\rho>1$ on the occurring alphabet. For every
+coding $f:\A\to\alg$, the value $[f(w)]_t$ is algebraic if and only
+if the tails of $f(w)$ take finitely many values. In that case the
+local determination and field assertions of Theorem~\ref{th:main}
+also hold, including convergence at all contracting places.
+In particular, if $f$ is integer-valued, then
+\[
+             [f(w)]_t\in\Q(\beta)\quad\text{or}\quad
+             [f(w)]_t\ \text{is transcendental over }\Q .
+\]
+\end{theorem}
+
+For instance, the fixed point beginning in $1$ of $1\mapsto100$,
+$0\mapsto011$ realizes the field alternative of Theorem~\ref{th:morphic}
+in base $\varphi$. It is not eventually periodic. Indeed, $w_{3n}=w_n$
+would allow us to divide any eventual period divisible by three by
+three. For a period coprime to three, $3n+1$ runs through all residue
+classes, so $w_{3n+1}=w_{3n+2}$ would force a constant tail,
+contrary to $w_{3n+1}=1-w_n$.
+
+\subsection{Earlier results and consequences}
+For integer bases the automatic case of Cobham's conjecture follows
+from the complexity theorem of Adamczewski and Bugeaud \cite{AB}.
+Adamczewski, Cassaigne and Le Gonidec \cite[Theorem~1.2]{ACL} proved
+the dichotomy for morphisms of exponential growth. For algebraic bases
+Adamczewski and Faverjon \cite{AF} obtained the uniform case by
+Mahler's method. Kebis, Luca, Ouaknine, Scoones and Worrell
+\cite[\S1]{KLOS} formulated the algebraic-base extension and proved
+it for binary irreducible Pisot morphisms. Their argument also
+gives the dichotomy on arbitrary finite alphabets under the Pisot
+substitution conjecture. The pure point spectrum theorem announced
+by Best and Peres \cite[Theorem~1]{BP} supplies this hypothesis for
+irreducible Pisot substitutions. Our proof uses no spectral assumption
+on the associated shift.
+Theorem~\ref{th:morphic} allows reducible incidence matrices and
+unequal growth rates. It includes any fixed point generated from a
+prolongable letter $a$ with $\limsup_j|\sigma^j(a)|^{1/j}>1$, by
+the spectral radius formula. The general polynomial-growth case remains open here,
+even for words generated by iteration from a letter. Such a generation condition matters here, since the identity
+morphism fixes every word. Section~\ref{sec:images} extends the
+exponential-growth result to nonempty block images and classifies
+the algebraic values in a binary example.
+
+Graham \cite[Theorem~1]{Graham} proves that every morphic word,
+including those of polynomial growth, admits a dictionary from
+which every factor can be formed by concatenating a bounded number
+of entries. For every $\varepsilon>0$ the dictionary contains
+$O_\varepsilon(n^\varepsilon)$ entries of length $n$. This counts
+entries at each length separately. In Lemma~\ref{lem:list} we need
+a bounded number of entries in total at each scale, chosen before
+the required prefix length is specified.
+
+For greedy expansions, Adamczewski and Bugeaud \cite[Theorem~1A]{AB}
+proved that $p(n)/n\to\infty$ for algebraic numbers in
+$(0,1)\setminus\Q(\beta)$ when $\beta$ is a Pisot or Salem number.
+We obtain this conclusion for every real algebraic $\beta>1$ whenever
+the expansion of the algebraic input is not eventually periodic.
+This applies even to some inputs in $\Q(\beta)$, for example the
+expansion of $1$ in base $3/2$ (Corollary~\ref{cor:greedy}).
+
+For the base-$b$ expansion of a real algebraic irrational, with
+$b\ge2$ an integer, Stephan \cite[Theorem~A]{Weights} proves that
+$p(n)/(n(\log n)^\eta)$ has infinite upper limit for every
+$\eta<1/2$. Using the announced effective Subspace and Ridout
+theorems of Alp\"oge and a collaborator, Goel
+\cite[\S1.2 and Theorem~1.2]{Goel} obtains
+\[
+ p(n)>c(d)n\frac{(\log n)^{1/6}}{(\log\log n)^{7/6}}
+\]
+for all sufficiently large $n$, with an effective threshold
+independent of $b$. Here $d$ is the degree of the number.
+Corollary~\ref{cor:greedy} uses the classical Subspace Theorem
+and gives no rate of divergence. For integer, Pisot and Salem bases
+a companion paper \cite{QR} gives a quantitative bound within each
+sufficiently long prefix under a distinct-remainder hypothesis.
+
+For episturmian words Kebis \cite{Kebis} proved a dichotomy which
+allows membership in $\Q(\beta)$ for numerical digits. Transcendence
+is known for Sturmian words and the Tribonacci word \cite{K}, and
+more generally for the $k$-bonacci words \cite{KLOS}.
+Seo and Steiner \cite[Theorem~1.3]{SS} proved transcendence for
+dendric shifts defined by primitive recurrent sequences of unimodular
+substitutions under a compact tiling hypothesis. We show that for \emph{every} minimal dendric
+shift, each nonconstant algebraic coding gives a transcendental value.
+In particular we answer \cite[Question~1.1]{SS} for all Arnoux--Rauzy
+words. The coding may identify letters.
+
+\subsection{Method of proof}
+Suppose $x$ is algebraic. Our first assertion is that the digit series
+has sum $x$ at every place of a suitable number field where $t$
+contracts. A different sum at one such place would make the difference
+between $x$ and a long prefix small at the original place and bounded
+away from zero at the other. Both classes of words allow us to express
+these approximations using a fixed number of coordinates of controlled
+height. The coefficients are sums of powers of $t$.
+
+There is a difficulty with a direct application of the Subspace
+Theorem. Increasing the precision can increase the number of powers,
+and hence the dimension of the vector to which one would apply the
+theorem. To offset this cost we translate the same small linear form
+by a box $U$ of monomials. For $d$ independent coordinates, the
+$|U|$ resulting forms together require at most $2d|U|$ variables.
+The ratio of the dimension to the number of small forms is therefore
+bounded before we choose the precision.
+
+The two remaining steps have different combinatorial requirements.
+To obtain agreement we use either the images of letters under powers
+of the morphism or a decomposition at branching vertices of a factor
+graph. To pass from agreement to finite tails we need only
+subexponential complexity along a subsequence. Here the issue is
+that a new tail may first occur arbitrarily late. We will bound its
+height in terms of the number of distinct tails seen so far.
+
+We adapt the marked factor graph and the translates of a Laurent
+polynomial used by Weaver \cite[\S\S3, 8]{Weaver} for rational
+Collatz dynamics. Here the exponents arise from lengths of words.
+They all act through powers of one contraction, so distinct exponents
+with diverging gaps can be separated at a single place. The related argument
+in \cite{CA} compares a rational expression at a finite place and at
+infinity. Here the small value occurs at an Archimedean place, the
+digits can be algebraic, and the exponents can depend on the requested
+precision. We give the full argument below.
+
+\section{Agreement at contracting places}\label{sec:separation}
+
+On a number field $E$ we use absolute values normalized by the local
+degrees divided by $[E:\Q]$. In particular $\prod_v|a|_v=1$ for
+$a\in E^\times$. Put $h(a)=\sum_v\log\max(1,|a|_v)$. We call a
+place $v$ \emph{contracting} if $|t|_v<1$. Any digit series over a
+finite alphabet in $E$ converges in each contracting completion.
+When $E$ is enlarged we use the normalizations for the larger
+field. This preserves the contracting condition.
+
+\subsection{A criterion for prefixes}
+The following result will suffice for morphic words. There is no
+hypothesis on the factor complexity. Let $D\subset\alg$ be finite
+and put $F=\Q(t,D)$.
+
+\begin{theorem}[A finite list of coordinates]\label{th:criterion}
+Let $u\in D^{\N}$ and $x=[u]_t$ in $\C$. Along a strictly increasing sequence
+of positive integer scales $n$, suppose we are given
+\begin{itemize}
+\item a fixed number of coordinates $b_i(n)\in F$ with $h(b_i(n))=O(n)$,
+integral outside one fixed finite set of places,
+\item a fixed number of integer sequences $\ell_a(n)=O(n)$, with
+$Z(n)=(t^{\ell_a(n)})_a$.
+\end{itemize}
+For every integer $B\ge1$ suppose there is a finite collection of tuples
+$(Q_i)_i$ of Laurent polynomials over $F$, depending on $B$, with the
+following property. At each sufficiently large scale a prefix $V$
+of length at least $Bn$ and one tuple in the collection satisfy
+\begin{equation}\label{eq:prefix}
+                  [V]_t=\sum_i Q_i(Z(n)) b_i(n).
+\end{equation}
+The coordinates and exponent sequences are chosen independently of $B$.
+If $x$ is algebraic, then $x\in F$ and at every contracting place of
+$F$ the series sums to $x$.
+\end{theorem}
+
+\begin{lemma}[Concatenations]\label{lem:list}
+For $u\in D^{\N}$, suppose there is a list of a bounded number of words over $D$ of
+length $O(n)$ at each scale. For each $B$ and every sufficiently
+large scale, suppose some prefix of $u$ of length at least $Bn$ is a concatenation
+of at most $C_B$ list entries, allowing repetition. The list can vary
+with $n$ but is independent of $B$. Then the hypotheses of
+Theorem~\ref{th:criterion} hold.
+\end{lemma}
+
+\begin{proof}
+Pad the lists with empty words to a fixed size. For entry $U_i$ take
+$b_i=[U_i]_t$ and $\ell_i=|U_i|$. At places outside a finite set
+containing the infinite places, $t$ and all letters are integral, hence
+so are the $b_i$. At each remaining place the ordinary triangle
+inequality bounds the logarithm of $\max(1,|b_i|_s)$ by $O(n)$.
+For a template $i_1,\ldots,i_m$,
+\[
+ [U_{i_1}\cdots U_{i_m}]_t
+       =\sum_{j=1}^m b_{i_j}\prod_{k<j}Z_{i_k}.
+\]
+Only finitely many templates of length at most $C_B$ are possible.
+\end{proof}
+
+\smallskip\noindent\emph{A limitation of the concatenation lemma.}
+The square indicator $d_j=\mathbf1_{\{j\text{ is a square}\}}$,
+which equals $11\prod_{i\ge1}(00)^i1$, cannot meet the hypothesis
+of Lemma~\ref{lem:list}. Indeed, a factor repeated in a prefix of
+length $L$ has length at most $4\lfloor\sqrt L\rfloor+4$.
+A longer factor contains two consecutive squares, since from a start $j<L$
+the squares $(\lfloor\sqrt j\rfloor+1)^2$ and
+$(\lfloor\sqrt j\rfloor+2)^2$ lie within the stated bound. Its later copy
+would contain two consecutive squares with the same gap, whereas
+successive square gaps strictly increase.
+
+If the list at scale $n$ has total length at most $Kn$, take
+precision $B>K$. A prefix of length $L\ge Bn$ formed from at most
+$C_B$ entries satisfies $L\le C_B Kn$. Charge the last use of
+each entry to the list and every earlier use to a repeated factor.
+Then
+\[
+        Bn\le L\le Kn+C_B(4\sqrt L+4),
+\]
+which is impossible for large $n$. This rules out the literal
+word decomposition. The more general Laurent condition of
+Theorem~\ref{th:criterion} allows arithmetic identities between
+different words.
+
+\subsection{Variable exponents}
+A power $U^k$ of a block introduces the exponent $k|U|$. When
+$k$ depends on the approximation, the finitely many sequences
+$\ell_a$ of Theorem~\ref{th:criterion} may no longer be available.
+We prove a separation lemma in which only the coordinates have to
+be fixed in advance.
+
+Fix $t\in E^\times$ and two distinct contracting places $v,w$ of
+$E$, with $v$ Archimedean. Let $S$ be a fixed finite set of places
+containing all infinite places and all places with $|t|_s\ne1$.
+The positive integer scales $n$ range over a strictly increasing
+sequence.
+
+\begin{lemma}[Separation]\label{lem:sep}
+Let $b_i(n)$, $1\le i\le m$, be $S$-integers with $h(b_i(n))\le Hn$.
+It is impossible that for every positive integer $B$, at all sufficiently
+large scales, there is a sum
+\[
+ Y_n=\sum_{i,j} a_{ij}b_i(n)t^{e_{ij}(n)},\qquad
+ |Y_n|_v\le C_B |t|_v^{Bn},\qquad |Y_n|_w\ge\delta_B>0.
+\]
+Here for each $B$ the number of terms is bounded independently of
+$n$, the coefficients range over a finite subset of $E$ and the
+integer exponents satisfy $|e_{ij}(n)|\ll_B n$. These bounds and
+the finite coefficient set may depend on $B$.
+\end{lemma}
+
+Ru and Vojta's moving-target theorem \cite{RV} also uses a passage
+to fixed forms in higher dimension. Its small-height hypothesis
+requires the logarithmic heights of the moving hyperplanes to be
+negligible relative to the logarithmic height of the point. Here even one
+coefficient $t^n$ has logarithmic height $nh(t)$, of the same order
+as the available upper bound for the coordinates. We use the
+multiplicative structure of the coefficients instead.
+
+\begin{proof}
+We first choose a basis with respect to \emph{all} linearly bounded exponent sequences. This
+fixes the cost of clearing denominators. Only after choosing the
+precision do we pass to a lattice of finite rank.
+
+Fix a free ultrafilter on the scales. Work in the field of sequences
+in $E$ modulo equality on a set in the ultrafilter. This is a field
+because a nonzero class has a representative nonzero on such a set,
+where we can invert it pointwise. Call these sets large. Only finite
+intersections of large sets will be used.
+
+Regard $E$ as the constant sequences. Let $\R$ be the $E$-algebra generated by \emph{all} $t^{e(n)}$ with
+$e(n)=O(n)$ integral. Its elements are finite sums of such monomials.
+Choose a sublist $b_1,\ldots,b_d$, after renumbering, forming a basis
+of the span of the coordinates over $\operatorname{Frac}(\R)$.
+A single $0\ne D\in\R$ clears the finitely many change-of-basis
+coefficients. We have $d\ge1$ by the lower bound at $w$. Since $D$
+uses finitely many powers, $h(D_n)\le h_0 n$ on a large set, by the
+height inequalities for a sum and a product. Enlarge $H,h_0$ to be
+nonnegative. These choices precede $B$.
+
+Write $\lambda=-\log|t|_v$, $\mu=-\log|t|_w$, and
+$M=(H+h_0+1)/\mu$. Fix an integer $B$ so large that
+\[
+       \lambda(B-M)>2dH+h_0+H+2.
+\]
+The ultrafilter fixes a coefficient list for this $B$. The varying
+exponents define elements of the permitted class, extending by zero
+where needed. Thus $D_nY_n=\sum_{i\le d}Q_i b_i(n)$ with $Q_i\in\R$.
+
+\emph{The finite lattice.}
+Take the subgroup generated by the finitely many exponents now appearing
+in the $Q_i$ and by $n$, modulo sequences constant on a large set.
+It is torsion-free since a nonzero integer multiple can be constant only
+if the sequence is constant there. Choose a basis of this finitely
+generated free abelian group and lift it to exponent sequences. Denote
+the resulting map by $a\mapsto L_a(n)$ for $a\in\Z^s$. The scale gives
+$s\ge1$. All $L_a$ are $O_a(n)$.
+
+
+Absorb constant differences into the coefficients and collect terms.
+On a large set we have
+\begin{equation}\label{eq:lift}
+         D_nY_n=\sum_{i=1}^d\sum_a q_{ia}t^{L_a(n)}b_i(n)
+\end{equation}
+with fixed finite support. Distinct $L_a$ have gaps tending to infinity
+in absolute value along the ultrafilter, since a bounded integer gap
+on a large set would be constant on a large subset. Any fixed finite
+set can be put in one strict order on a large set. Hence no nonempty
+sum of distinct such powers with nonzero fixed coefficients vanishes
+in the sequence field. Divide by the least power and use $|t|_v<1$.
+
+\emph{The pivot.}
+Fix $p$ giving the least exponent in \eqref{eq:lift} on a large set,
+and choose $i_*$ with $q_{i_*p}\ne0$. The product formula bounds every
+local norm of a nonzero $a$ between $e^{-h(a)}$ and $e^{h(a)}$.
+Thus, with a constant $K_B$ independent of $n$,
+\[
+ \delta_B e^{-h_0n}\le |D_nY_n|_w
+   \le K_B e^{Hn-\mu L_p(n)}.
+\]
+Absorbing $K_B/\delta_B$ into $e^n$ gives $L_p(n)\le Mn$.
+For $Z_n=t^{-L_p(n)}D_nY_n$, the choice of $B$ now gives
+\[
+ \frac{|Z_n|_v}{|b_{i_*}(n)|_v}
+ \le C_B e^{(h_0+H+\lambda M-\lambda B)n}
+ \le e^{-(2dH+1)n}
+\]
+on a large set. In particular, the rank $s$ has not entered the choice
+of precision.
+
+\emph{The translated forms.}
+Choose integer boxes $U\subset W$ in $\Z^s$ with $|W|\ge2$,
+$|W|\le2|U|$ and $U+a-p\subset W$ for every supported $a$.
+Indeed, if $h$ bounds $\|a-p\|_\infty$ on the support, enlarge a
+cube of side $l$ by $h$ in each direction. The ratio
+$(1+2h/l)^s$ tends to one as $l\to\infty$. Use $m'=d|W|$ coordinates
+$X_{i,z}=t^{L_z(n)}b_i(n)$, $z\in W$. At every place in $S$ take the
+coordinate forms, except that at $v$, for $z\in U$, replace the form
+on $X_{i_*,z}$ by
+\[
+                  \sum_{i,a}q_{ia} X_{i,z+a-p}.
+\]
+Its value is $t^{L_z(n)}Z_n$. Ordering by $L_z(n)$, the changed minor
+is upper triangular with diagonal $q_{i_*p}$, since $L_a>L_p$ for
+all other exponents. Thus the forms are independent. Their coefficients are fixed,
+since the ordering was needed only to establish a nonzero determinant.
+
+Each original coordinate contributes at most $e^{Hn}$ to the product
+over $S$ since $t$ is an $S$-unit. All selected coordinates are nonzero
+on a large set by linear independence of the $b_i$. For each $z\in U$
+the ratio of the new factor to the old one is
+$|Z_n/b_{i_*}(n)|_v$, independently of $z$. Denoting the resulting
+forms at $s'$ by $A_{j,s'}$, we obtain
+\[
+ \prod_{s'\in S}\prod_{j=1}^{m'}|A_{j,s'}(X)|_{s'}
+ \le e^{(d|W|H-(2dH+1)|U|)n}\le e^{-n}.
+\]
+
+
+\emph{The contradiction.}
+The projective height $\mathcal H(X)=\prod_s\max_j|X_j|_s$ is at most
+$e^{Kn}$ for some fixed $K>0$, by the sum of the individual logarithmic
+heights. This $K$ may depend on the boxes. The coordinates are integral
+outside $S$, so the restricted product of local maxima is at least
+$\mathcal H(X)$. Dividing the last bound by the $m'$-th power
+of that restricted product and using $e^{-n}\le\mathcal H(X)^{-1/K}$
+gives
+\[
+ \prod_{s'\in S}\prod_{j=1}^{m'}
+ \frac{|A_{j,s'}(X)|_{s'}}{\max_h|X_h|_{s'}}
+       \le \mathcal H(X)^{-m'-1/K}.
+\]
+The number-field Subspace Theorem \cite[eq.~(2.11)]{ES} puts these
+vectors in finitely many proper $E$-linear subspaces. One subspace
+contains the vectors on a large set. A nonzero linear functional
+annihilating it gives a relation among the selected $b_i$ over $\R$.
+Grouping by $i$, at least one coefficient is nonzero by the gap
+argument. This contradicts the choice of basis.
+\end{proof}
+
+Lemma~\ref{lem:sep} also holds with $|Y_n|_w\ge e^{-cn}$ for fixed $c\ge0$.
+Choose an integer $\ell>0$ with $-\ell\log|t|_w>c$. Request precision $B+\ell$
+and multiply the resulting sum by $t^{-\ell n}$. The new lower bound is
+at least one and the upper bound has precision $B$.
+
+\begin{proof}[Proof of Theorem~\ref{th:criterion}]
+Let $E=F(x)$ and take $v$ from the given embedding in $\C$. If the
+series has a different sum at a contracting place $w$ of $E$, set
+$Y_n=x-[V]_t$ for the prefix provided by \eqref{eq:prefix}. For each
+fixed $B$ we have $|Y_n|_v\ll |t|_v^{Bn}$, whereas $|Y_n|_w$ is
+bounded away from zero for all sufficiently long prefixes.
+
+Adjoin $x$ to the coordinates. Extension from $F$ to $E$ preserves
+the height bounds and integrality outside a fixed finite set of
+places. In this case the exponent lattice in the proof of
+Lemma~\ref{lem:sep} can be chosen at the outset. Use the group
+generated by $n$ and the $\ell_a(n)$ modulo sequences constant on
+a large set. If $L_z$ are lifts of its basis combinations, each
+$t^{\ell_a(n)}$ is a constant times some $t^{L_z(n)}$ on a large set.
+Choose the independent coordinates and clear denominators over the
+Laurent algebra generated by these powers and their inverses.
+Every permitted tuple, at every precision, then uses the same
+denominator and lattice. At fixed precision the ultrafilter selects
+one of the finitely many tuples. The pivot estimate and translated
+forms of Lemma~\ref{lem:sep} exclude the proposed disagreement.
+
+If $x\notin F$, take an embedding of $E$ into $\C$ fixing $F$
+and moving $x$. The partial sums are unchanged, but agreement at
+this contracting place makes their limit the image of $x$, a
+contradiction. Thus $x\in F$. Applying the argument over $F$ itself
+gives convergence to $x$ in every contracting completion.
+\end{proof}
+
+\section{From agreement to finite tails}\label{sec:count}
+
+Suppose that the digits of $u$ and the value $x$ belong to a number
+field $E\subset\C$ containing $t$. Write $T_j=T_j(u)$. Then
+\begin{equation}\label{eq:state}
+ T_j=t^{-j}(x-[u_0\cdots u_{j-1}]_t),\qquad
+ T_{j+1}=\beta(T_j-u_j).
+\end{equation}
+In particular every $T_j$ belongs to $E$. At a conjugate of $\beta$
+of modulus one the recurrence gives an upper bound of order $j$.
+There is no reason for the first occurrence of a prescribed factor
+to have small index. We address this by stopping the recurrence
+when it has visited a prescribed number of distinct values.
+
+\begin{lemma}[First occurrences]\label{lem:visits}
+Suppose the series sums to $x$ at every contracting place of $E$.
+Let $v$ be the place given by $E\subset\C$. If the tails take
+infinitely many values, there are constants $K,a>0$ such that
+\begin{equation}\label{eq:exp}
+                 1\le K(p_u(n)+1)^a |t|_v^n\qquad(n\ge1).
+\end{equation}
+In particular, if $\log p_u(n)=o(n)$ along an unbounded sequence,
+then the set of tails is finite.
+\end{lemma}
+
+\begin{proof}
+At every place $s$ with $|\beta|_s>1$, the first identity in
+\eqref{eq:state} expresses $T_j$ as a convergent series with digits
+in a fixed finite set. The tails are uniformly bounded there.
+At finite places with $|\beta|_s\le1$ the second identity bounds
+them by the maximum of the norms of $x$ and the digits. This is
+at most one outside a fixed finite set of places.
+
+Fix $n$ and stop at the first index at which we have seen
+$m=p_u(n)+1$ distinct values. At an infinite place with
+$|\beta|_s\le1$, use the ordinary modulus of the corresponding
+embedding. In one step the running maximum can increase by at most
+the largest modulus of a digit, and it can increase only at a first
+visit to a value. Consequently the first $m$ distinct tails are
+$O(m)$ at this embedding, independently of the stopping index.
+
+Choose one occurrence of each of these tails. Two of them, say at
+$i$ and $j$, start with the same length-$n$ factor. Thus
+\[
+       0\ne\Delta=T_i-T_j=t^n(T_{i+n}-T_{j+n}).
+\]
+The uniform bound at $v$ applies even beyond the stopping index,
+giving $|\Delta|_v\ll |t|_v^n$. At all other places we use the
+bounds for $T_i,T_j$ themselves. Their contribution to the product
+of $|\Delta|_s$ is $O(m^a)$ for a fixed $a>0$. The product formula
+gives \eqref{eq:exp}. Taking logarithms proves the last assertion.
+\end{proof}
+
+\begin{lemma}\label{lem:local}
+For every word on a finite algebraic alphabet, conditions
+{\rm(ii)} and {\rm(iii)} of Theorem~\ref{th:main} are equivalent.
+Either implies {\rm(i)} and the field and convergence assertions of
+that theorem.
+\end{lemma}
+\begin{proof}
+If the tail range is finite, a repeated value $T_i=T_j$, $i<j$, gives
+\[
+       T_i=\frac{\word{u_i\cdots u_{j-1}}}{1-t^{j-i}},
+       \qquad x=\word{u_0\cdots u_{i-1}}+t^iT_i .
+\]
+Thus $x\in F_u$ and \eqref{eq:state} puts every tail in $F_u$.
+At any contracting place of that field the finite set of tails is
+bounded, so the remainder $t^jT_j$ tends to zero.
+
+For a finite set of at least two tail values, choose $N$ with
+$2\max_j|T_j|\,|t|^N$ smaller than the minimum distance between
+distinct values. Matching $N$ digits then forces equality. A singleton
+permits $N=0$. Conversely, dependence on a fixed block gives finitely
+many values since the alphabet is finite.
+\end{proof}
+
+Equivalently, there is a function $g$ on the length-$N$ factors
+such that
+\[
+     g(u_j\cdots u_{j+N-1})=u_j+t\,g(u_{j+1}\cdots u_{j+N})
+     \qquad(j\ge0).
+\]
+Indeed, iteration leaves a remainder tending to zero, since $g$ is
+bounded. This is a finite system of equations for a given factor list.
+We obtain no effective bound on $N$. For a simple example valid in
+every base, concatenate the pairs $(0,0)$ and $(1,-\beta)$ according
+to an arbitrary aperiodic binary word. At each pair boundary the tail is $0$, and the
+only other possible value is $-\beta$. A Sturmian source gives linear complexity, as one sees
+by considering the two possible starting parities.
+
+\section{Morphic words and words of low complexity}
+
+\subsection{Morphic words}\label{sec:morphic}
+The quadratic bound follows from the nonerasing reduction
+\cite[Theorem~7.7.1]{AS} and Pansiot's theorem \cite{Pan} for
+generated words (see also \cite[\S1]{Dev}). We give a direct proof
+for our fixed-point convention. It allows erasures throughout.
+
+\begin{lemma}\label{lem:quadratic}
+Under the hypotheses of Theorem~\ref{th:morphic} one has
+$p_{f(w)}(n)=O(n^2)$.
+\end{lemma}
+\begin{proof}
+Choose a prefix $P$ of $w$ containing every occurring letter. Since
+the row sums of $M^j$ are the lengths of the images of the letters,
+\begin{equation}\label{eq:rho}
+ N_j:=|\sigma^j(P)|\ge\max_{b\in\A}|\sigma^j(b)|
+       =\|M^j\|_\infty\ge\rho^j.
+\end{equation}
+For the last inequality apply $M^j$ to an eigenvector of sup norm
+one whose eigenvalue has modulus $\rho$. Thus the prefixes
+$\sigma^j(P)$ exhaust $w$. We count factors by
+the first boundary they cross when descending through these iterates.
+
+\emph{Ends of iterated images.}
+Write $\pi_n(U)$ for the first $\min(n,|U|)$ letters of $U$.
+We claim that there are integers $C,D>0$ depending only on $\sigma$
+such that for every finite word $U$,
+\begin{equation}\label{eq:ends}
+ \pi_n(\sigma^{j+D}(U))=\pi_n(\sigma^j(U))
+                 \qquad(j\ge C(n+1)).
+\end{equation}
+Call a letter live if none of its iterates is empty. Choose $L$ so
+that $\sigma^L$ erases every other letter. The first live letter of
+the image of a live letter defines a map on a finite set. After $K$
+steps every orbit is on a cycle. Let $D$ be a common multiple of the
+cycle lengths and set $C=L+K+D$.
+
+Induct on $n$, starting with $n=0$. For $n>0$ write $j=K+h$.
+If $\sigma^K(U)$ contains no live letter, both sides are empty.
+Otherwise let $b$ be its first live letter and $R$ the word following
+$b$. In $\sigma^D(b)$ the first live letter is again $b$.
+Write $V$ for the word following it. For $i\ge L$ we have
+\[
+ \sigma^{K+i}(U)=\sigma^i(b)\sigma^i(R),\qquad
+ \sigma^{i+D}(b)=\sigma^i(b)\sigma^i(V).
+\]
+If $\sigma^h(V)$ is empty, the two words in \eqref{eq:ends} start
+with the same nonempty block $\sigma^h(b)$. The induction hypothesis
+at $n-1$ applies to $R$ since $h\ge Cn$.
+Otherwise $\sigma^{h-aD}(V)$ is nonempty for $1\le a\le n$.
+As $h-nD\ge L$, the second identity gives at least $n$ letters
+in $\sigma^h(b)$. This proves \eqref{eq:ends} in both cases.
+
+Apply the argument also to the morphism obtained by reversing
+each letter image. Its iterates on the reversal of $U$ give the
+reversals of $\sigma^j(U)$. Taking a common period and the larger
+delay, we may therefore replace any $j$ by one of $O(n)$ indices
+without changing either end of length at most $n$, simultaneously
+for all $U$.
+
+\emph{Crossing a boundary.}
+Fix an occurrence of a factor of length $n\ge2$ in $\sigma^j(P)$.
+View this word as the concatenation of the level-$j$ images of
+the letters of $P$. If one image contains the occurrence, descend
+one level, using the letters of $\sigma(a)$ for the corresponding
+letter $a$. This process stops since a level-zero image has length
+one. At the stopping level $l$ the factor consists of a suffix of
+$\sigma^l(b)$ of length $k$ and a prefix of $\sigma^l(R)$ of length
+$n-k$, where $R$ follows $b$ in $P$ or in a letter image.
+There are finitely many pairs $(b,R)$, at most $n$ choices for $k$
+and $O(n)$ representative levels. This proves the required bound
+before coding, and a coding cannot increase the count.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:morphic}]
+Put $u=f(w)$ and suppose that $x=[u]_t$ is algebraic.
+With $P,N_j$ as in \eqref{eq:rho}, choose $1<r<\rho$. For each
+$J$ minimize $N_j/r^j$ over $j\ge J$. The minimum exists since
+$N_j/r^j\ge(\rho/r)^j\to\infty$. At every index selected in this way
+we have
+\begin{equation}\label{eq:scale}
+                    N_{j+k}\ge r^k N_j\qquad(k\ge0).
+\end{equation}
+Take a strictly increasing subsequence of the scales $n=N_j$.
+The list at scale $n$ consists of the words $U_b=f(\sigma^j(b))$
+for $b\in\A$. All have length at most $n$, with no lower bound
+on the shortest word.
+
+Given $B\ge1$, choose $k$ with $r^k\ge B$. If
+$\sigma^k(P)=b_1\cdots b_m$, the prefix
+\[
+       f(\sigma^{j+k}(P))=U_{b_1}\cdots U_{b_m}
+\]
+has length at least $Bn$ by \eqref{eq:scale}. The number $m=N_k$
+is independent of $j$. Work in $E=F_u(x)$. The concatenation
+identity in Lemma~\ref{lem:list} expresses these prefixes using the
+letter images at level $j$. The argument of Theorem~\ref{th:criterion}
+up to field descent gives agreement at all contracting places of $E$.
+Equivalently, the tails given by the recurrence in $E$ are bounded
+at each such place. By Lemma~\ref{lem:quadratic} an infinite tail
+range would contradict Lemma~\ref{lem:visits}. Lemma~\ref{lem:local}
+now gives the converse, the local rule and agreement in $F_u$.
+For integer digits $F_u=\Q(\beta)$.
+\end{proof}
+
+\begin{example}\label{ex:quadratic}
+Let $\sigma(a)=aab$, $\sigma(b)=b$ and let $w$ be the fixed point
+beginning in $a$. The spectral radius is two, yet $p_w(n)$ has
+quadratic growth. Indeed $W_j=\sigma^j(a)$ has length $2^{j+1}-1$,
+begins with $a$ and ends in $ab^j$. At the join in $W_{j+1}=W_jW_jb$
+one therefore finds $ab^ja$. For $n/2<j<3n/4$ and $n$ large, a
+window of length $n$ can contain this factor at each of $n-j-1$
+offsets. The unique run of $b$'s longer than $n/2$ determines both
+$j$ and the offset. Summing over $j$ gives the quadratic lower bound.
+Thus the one-word hypothesis of Theorem~\ref{th:main} can fail
+for the words of Theorem~\ref{th:morphic}.
+\end{example}
+
+The restriction to occurring letters is essential. For
+$\sigma(0)=0$, $\sigma(1)=1$, $\sigma(2)=22$ the full matrix has
+spectral radius two and every binary word is fixed. Taking the
+digits of $\sqrt2/2$ after the binary point gives $[w]_{1/2}=\sqrt2$
+with our indexing.
+
+\subsection{Compression at one length}\label{sec:list}
+For minimal subshifts satisfying $\liminf p(n)/n<\infty$,
+Espinoza \cite[Theorem~2]{Esp} constructs an $S$-adic presentation
+with a uniform bound on the number of primitive roots of the level
+words and on the ratio of their lengths at each level. The argument
+below needs only a prefix of a possibly nonrecurrent word. It uses
+a single complexity bound and keeps track of the denominators
+introduced by returns.
+
+We turn to \eqref{eq:common}. We need a bounded list of words chosen
+before the required prefix length is specified. Repeated visits to
+a branching vertex at short intervals may be numerous. Their
+contribution can nevertheless be evaluated using a single period of
+the word at that vertex.
+
+\begin{lemma}\label{lem:compression}
+Let $w$ be an infinite word on a finite algebraic alphabet.
+For each sufficiently large $n$ with $p_w(n)\le Cn$ there is a list
+of $O_C(1)$ nonempty blocks $U$ of length $O_C(n)$ in $w$. Put
+$D_n=\prod_U(1-t^{|U|})$. For every fixed integer $B\ge1$ and all
+such $n>B$, a prefix $V$ of length in $[Bn,Bn+O_C(n)]$ satisfies
+\[
+ D_n\word{V}=\sum_U P_{U,n}(t)\word{U},
+\]
+where each $P_{U,n}$ is a sum of $O_{B,C}(1)$ signed monomials with
+nonnegative exponents $O_{B,C}(n)$. Constants may depend on the alphabet.
+\end{lemma}
+
+\begin{proof}
+Put $s=\fl{n/3}$. Since every factor extends to the right,
+$p_w(3s)\le p_w(n)\le 5Cs$ for $n\ge3$. Choose an integer $A\ge5C$.
+Telescoping over $2s\le k<3s$ gives a $k$ with
+$p_w(k+1)-p_w(k)\le A$. Mark the length-$k$ factors with two or
+more right extensions, and those at positions $0$ and $J$.
+We may choose the stopping position $J$ freely before specifying $B$.
+There are at most $A+2$ marks, since each factor has at least one
+right extension.
+
+Between successive marked positions record the word up to but
+excluding the second position. The initial mark and the letter extending
+its $k$-factor determine this word, since at an unmarked factor the next
+letter is forced. No interior vertex can repeat, as the walk would
+then cycle without reaching the next mark. Thus these words have
+length at most $As+1$ and there are boundedly many. Put them in
+the list.
+
+For each mark admitting a return of length at most $s$, choose
+one such positive return and put its word $U$ in the list.
+If $H$ is any other such return word, both lengths are periods of
+the marked factor by overlap. Their sum is at most $2s\le k$.
+Its prefix of that length equals both $UH$ and $HU$, whence
+\[
+             (1-t^{|U|})\word H=(1-t^{|H|})\word U .
+\]
+This identity permits a single representative for all short returns.
+
+For any target $m\le J$, stop at the first marked position
+at or beyond $m$. The overshoot is at most $As+1$.
+Partition the preceding positions into windows of $s$ letters.
+From the current mark jump to its last occurrence in the same
+window before the stop, then proceed to the next mark. This
+processes each mark at most once per window. There are $O_C(1+m/s)$
+windows. Shift the evaluation of each piece by its starting
+position and use the displayed identity for each nonempty jump.
+Each summand needs at most one denominator, even when the same
+return is used repeatedly. Taking $J=n^2$ and $m=Bn$, multiplying
+by $D_n$ and expanding gives the asserted signed powers.
+For the application we take $J=s^2$ and $m=Bs$ for $1\le B\le s$.
+The same bounds then hold with $s$ as scale.
+\end{proof}
+
+\subsection{Simultaneous series}
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Put $x=\word u$ and suppose it is algebraic. Choose a number field $E\subset\C$ containing
+$x,t$, the component digits and the coefficients $c_i$. Take $v$ from
+the given embedding and let $S$ be a finite set containing the infinite places,
+all places with $|t|_s\ne1$ and all denominator places of the data. Apply Lemma~\ref{lem:compression} separately at the common
+lengths $n$, passing to a subsequence with strictly increasing
+$h=\fl{n/3}$ and fixed list sizes. Use the last version of the lemma
+with horizon $h^2$. Write $D_h$ for the product over the combined
+lists. At any fixed contracting place it is bounded above and away
+from zero, because $1-|t|_s\le|1-t^l|_s\le1+|t|_s$ for $l\ge1$.
+
+For fixed $B$ and $h\ge B$ choose the component prefixes $V_i$
+with target length $m=Bh$. Their lengths may differ, but each
+is at least $m$.
+For any contracting place $s$ and any $i$, the terms of $V_i$ beyond
+the common cut $m$ contribute $O_s(|t|_s^m)$ by geometric summation.
+Consequently
+\[
+  \sum_i c_i\word{V_i}=\word{u_0\cdots u_{m-1}}+O_s(|t|_s^m).
+\]
+The error is uniform in the individual endpoints. Put
+$Y_h=D_h(x-\sum_i c_i\word{V_i})$. Its coordinates $x,\word U$
+are $S$-integers of logarithmic height $O(h)$ by the word length
+bound and the estimates of Lemma~\ref{lem:list}. At $v$ we have
+$|Y_h|_v\ll |t|_v^{Bh}$. At a contracting place where the limit
+differs from $x$, the common-cut estimate bounds $|Y_h|_s$ away
+from zero. Expanding the binomials gives the forbidden expressions
+of Lemma~\ref{lem:sep}.
+
+For the combined word we have, at the common lengths,
+\[
+       p_u(n)\le\prod_{i=1}^r p_{u^{(i)}}(n)\le(Cn)^r.
+\]
+This polynomial estimate suffices for Lemma~\ref{lem:visits}, giving
+{\rm(ii)}. Lemma~\ref{lem:local} gives the other implications and
+descends from $E$ to the field $F_u$ of the actual combined digits.
+\end{proof}
+
+\section{Greedy digits and dendric shifts}\label{sec:greedy}
+
+\subsection{Greedy expansions}
+
+\begin{corollary}[Greedy expansions]\label{cor:greedy}
+For real algebraic $\beta>1$ and algebraic $y\in[0,1)$ the greedy
+expansion is eventually periodic or $p(n)/n\to\infty$. The same holds
+for the algorithm started at $1$.
+\end{corollary}
+\begin{proof}
+Write $r_0=y$, $d_j=\lfloor\beta r_j\rfloor$ and
+$r_{j+1}=\beta r_j-d_j$. The digits are bounded integers. Telescoping
+and boundedness give $T_j(d)=\beta r_j$, so $T_0(d)=\beta y$ is algebraic.
+Failure of divergence gives a fixed linear bound along unbounded
+lengths. Theorem~\ref{th:main} gives finitely many remainders. A repeated
+remainder forces identical future digits by determinism.
+\end{proof}
+
+Eventually periodic digits give $y\in\Q(\beta)$ by geometric
+summation. For $y=1$ there is a further obstruction. If $h$ is a
+preperiod and $l\ge1$ a period, multiplying the identity
+$1=\sum_{j\ge0}d_j\beta^{-j-1}$ by $\beta^h(\beta^l-1)$ gives
+\[
+ \beta^{h+l}-\beta^h
+   =(\beta^l-1)\sum_{j<h}d_j\beta^{h-1-j}
+     +\sum_{j<l}d_{h+j}\beta^{l-1-j}.
+\]
+The right-hand side has degree less than $h+l$. Thus $\beta$ is an
+algebraic integer. In particular, for every nonintegral rational
+base greater than one, including $3/2$, the greedy expansion of $1$
+satisfies $p(n)/n\to\infty$.
+
+\subsection{Extension graphs}
+For a factor $P$ of a shift, its extension graph has one left vertex
+for each admissible $aP$, one right vertex for each admissible $Pb$,
+and an edge between them for each admissible $aPb$. The shift is
+\emph{dendric} if these graphs are trees for every $P$, including
+the empty word \cite{D}. In a minimal shift every point has the full
+language, so even the initial factors of a one-sided word occur with
+left extensions.
+
+\begin{corollary}[Minimal dendric shifts]\label{cor:dendric}
+Let $w$ belong to a minimal dendric shift on its occurring alphabet
+$A$. Every nonconstant $f:A\to\alg$ gives a transcendental
+$\word{f(w)}$.
+\end{corollary}
+\begin{proof}
+Sum the identity $|E|-|V|+1=0$ for the extension graphs over all
+factors $P$ of length $n$. Each factor of length $n+2$ is counted
+once as an edge, and each factor of length $n+1$ occurs once on
+each side. Thus $p_w(n+2)-2p_w(n+1)+p_w(n)=0$, whence
+$p_w(n)=(|A|-1)n+1$.
+
+If the coded value were algebraic, Theorem~\ref{th:main} would give
+the tails as a function $g$ of $N$ original letters, since coding
+can only reduce complexity. For $N>0$ and $|P|=N-1$ each edge gives
+\[
+                  g(aP)-f(a)=t\,g(Pb).
+\]
+The two sides label the left and right vertices, respectively.
+Connectedness forces a common label. Since $t\ne0$, $g(Pb)$ is
+independent of $b$. Thus $N-1$ letters suffice. Descending to zero
+makes every tail equal to one $z$ and forces $f(a)=(1-t)z$ for all $a$.
+\end{proof}
+
+In fact the descent uses only connectedness, once finite tails
+are known. The edge counts supply the required complexity bound.
+Examples include the natural codings of regular interval exchanges
+\cite{D} and the Cassaigne--Selmer shifts of \cite[\S2.3.2]{SS},
+where the directive word on $\{1,2\}$ has no suffix in
+$\{11,22\}^{\N}$.
+
+\subsection{Arnoux--Rauzy words}
+Let $|\A|\ge2$ and define $L_a(a)=a$, $L_a(b)=ab$ for $b\ne a$.
+Let each letter occur infinitely often in $(a_j)_{j\ge0}$. Write
+$S_k=L_{a_0}\cdots L_{a_{k-1}}$ with the rightmost morphism applied
+first and $S_0$ the identity. An Arnoux--Rauzy word for this directive
+sequence is a one-sided word $w$ each of whose finite factors occurs
+in some $S_k(b)$. Equivalently, one may impose this condition on
+prefixes. There is no restriction on the gaps between uses of a
+letter.
+
+\begin{corollary}[Arnoux--Rauzy words]\label{th:ar}
+For every such $w$ and every nonconstant $f:\A\to\alg$ the value
+$[f(w)]_t$ is transcendental. Moreover, the numbers
+\[
+                  \sum_{j:\,w_j=b}t^j\qquad(b\in\A)
+\]
+are linearly independent over $\alg$.
+\end{corollary}
+\begin{proof}
+We prove the first assertion directly in Appendix~\ref{sec:ar}. A linear
+relation among the letter sums with unequal coefficients would give
+a nonconstant coding of value zero. If all coefficients equal $c$,
+the relation reads $c/(1-t)=0$.
+\end{proof}
+
+The identity coding on $\{0,\ldots,d\}$, $d\ge1$, answers
+\cite[Question~1.1]{SS}. Adjoining $1$ to the letter sums would
+introduce a relation, since their sum is $(1-t)^{-1}$. Alternatively,
+minimality and dendricity \cite[\S\S2.2--2.3.1]{SS} give the
+transcendence assertion by Corollary~\ref{cor:dendric}.
+
+\section{Sturmian words of different slopes}\label{sec:slopes}
+
+A Sturmian word is a word on
+$\{0,1\}$ with $p(n)=n+1$ for all $n\ge1$. Its slope is the
+frequency of $1$. For a lower mechanical word $u$ of slope
+$\alpha$ and intercept $\rho$, put
+$H_{\alpha,\rho}(t)=\sum_{n\ge0}\lfloor n\alpha+\rho\rfloor t^n$.
+Taking first differences gives
+\[
+       \word u=\frac{1-t}{t}H_{\alpha,\rho}(t)-\frac{\lfloor\rho\rfloor}{t}.
+\]
+Thus the case $\rho=0$ concerns the classical Hecke--Mahler series.
+For quadratic irrational slopes distinct up to sign modulo $\Z$,
+Masser \cite{Masser} proved algebraic independence at a common
+algebraic point $t$, $0<|t|<1$. For slopes in pairwise distinct
+quadratic fields see also Nishioka \cite{Nish} and Adamczewski
+and Faverjon \cite[Theorem~1.3]{AFHM}, who allow several evaluation
+points. In particular Masser's theorem covers the quadratic,
+zero-intercept case of Corollary~\ref{cor:slope}.
+The same holds for intercepts $\rho_i\in\Z+\Z\alpha_i$. Indeed
+the corresponding words agree with the zero-intercept words up to
+a shift and finitely many initial digits. Passing between floor and
+ceiling affects at most two digits, since $n\alpha_i+\rho_i$ can
+be integral at most once. Each value therefore undergoes an invertible
+affine change over $\alg$.
+
+For one irrational slope and arbitrary intercept, Luca, Ouaknine
+and Worrell \cite[Theorem~1]{LOW} prove transcendence even with a
+nonconstant integral polynomial applied to the floor. Kebis et al.\
+\cite{K} characterize linear independence for Sturmian words of
+the same slope. We consider different slopes, allowing arbitrary
+intercepts and imposing no algebraicity condition on the slopes.
+
+\begin{corollary}\label{cor:slope}
+Let $\alpha_i\in(0,1)$ be irrational, $1\le i\le r$. Suppose
+$1,\alpha_i,\alpha_j$ are linearly independent over $\Q$ whenever
+$i\ne j$. For arbitrary Sturmian words $u^{(i)}$ of slopes $\alpha_i$
+the numbers
+\[
+                     1,\word{u^{(1)}},\ldots,\word{u^{(r)}}
+\]
+are linearly independent over $\alg$.
+\end{corollary}
+\begin{proof}
+By the mechanical description \cite[Chapter~2]{L}, for each $i$
+we may choose a real $\rho_i$ and a rounding function $R_i$, either
+floor or ceiling, such that
+\[
+ u^{(i)}_k=R_i(\rho_i+(k+1)\alpha_i)-R_i(\rho_i+k\alpha_i).
+\]
+Suppose $x=\sum_i c_i\word{u^{(i)}}$ is algebraic with $c_i\in\alg$.
+All components have complexity $n+1$. By Theorem~\ref{th:main} the
+tails $T_j$ of $u=\sum_i c_i u^{(i)}$ take finitely many values and
+are determined by the next $N$ digits for some $N$. We shall find
+two shifts agreeing for $N$ steps, differing at just two successive
+digits of a prescribed component, and then agreeing for as long
+as we please.
+
+\emph{The orbit closure.}
+Put $\alpha=(\alpha_i)_i$ and let $H$ be the closure of its forward
+orbit from zero in $\T^r$. This is a subgroup, since compactness
+gives positive multiples tending to zero with indices tending to
+infinity, and hence every negative multiple belongs to $H$.
+If $\phi$ is a rational-linear map from the rational span of
+$1,\alpha_1,\ldots,\alpha_r$ to $\mathbb R$ with $\phi(1)=0$, then
+\[
+                         b=(\phi(\alpha_j))_j\bmod1\in H.
+\]
+Indeed, every character $\chi$ with $\chi(\alpha)=1$ satisfies
+$\chi(b)=1$, by applying $\phi$ to the corresponding integral
+relation. Thus for any trigonometric polynomial $P$ there is a
+trigonometric polynomial $Q$ with
+\[
+                P(z+b)-P(z)=Q(z+\alpha)-Q(z).
+\]
+Multiply each Fourier coefficient by
+$(\chi(b)-1)/(\chi(\alpha)-1)$ when the denominator is nonzero,
+and use zero otherwise. If $b\notin H$, the disjoint compact sets
+$H,H+b$ can be separated by a continuous function equal to zero
+and one on them, respectively. Approximate this function uniformly
+within $1/3$ by $P$. The real part of the left side is positive
+on $H$, impossible at a maximum of $\Re Q$ on $H$.
+
+\emph{Isolating a jump.}
+Fix $i$, put $m=N+1$ and prescribe
+$\phi(\alpha_i)=-\rho_i-m\alpha_i$. This is possible by irrationality.
+We may arrange that
+\[
+          \rho_j+\phi(\alpha_j)+k\alpha_j\notin\Z
+              \qquad(j\ne i,\ k\ge0).
+\]
+Indeed, for each successive $j\ne i$ choose a rational-linear
+$\psi$ vanishing on $1,\alpha_i$ with $\psi(\alpha_j)=1$, using
+the pairwise hypothesis. Replace $\phi$ by $\phi+h\psi$.
+Only countably many real $h$ must be excluded at the coordinates
+which move, and the others keep their previous values.
+For $j=i$ irrationality leaves just the integer at $k=m$.
+
+Choose a rational-linear map vanishing on $1$ and taking value
+one at $\alpha_i$. Perturb $\phi$ by small positive and negative
+multiples of this map. For any fixed $d\ge1$ we may keep all rounding
+decisions through $k=m+1+d$ unchanged except the one at $(i,m)$.
+At that argument the two readings differ by one for either convention.
+Both perturbed points belong to $H$, and these finitely many readings
+are locally constant in suitable lifts. Approximate the two points
+by forward orbit points. Integer changes of lift cancel in consecutive
+differences. Let $p$ correspond to the positive perturbation and $q$ to
+the negative one. The digit differences between the two shifts
+vanish through position $N+1+d$ in every component except for
+$+1,-1$ at $N,N+1$ in component $i$.
+
+The initial agreement gives $T_p=T_q$. Iterating
+$T_{j+1}=\beta(T_j-u_j)$ through the match and the two changes gives
+\[
+ T_{p+N+2}-T_{q+N+2}=\beta(1-\beta)c_i.
+\]
+The next $d$ equal digits multiply this difference by $\beta^d$.
+All differences are bounded independently of $d$, so $c_i=0$.
+This holds for every $i$, proving the assertion.
+\end{proof}
+
+The condition is strictly weaker than joint independence. For
+instance, take $1,\alpha_1,\alpha_2$ linearly independent over $\Q$
+with $\alpha_1,\alpha_2>0$ and $\alpha_3=\alpha_1+\alpha_2<1$.
+Each pair satisfies the hypothesis. Distinctness of slopes alone
+does not suffice. The lower word of irrational slope $\alpha$ with
+phase $\rho$ and the upper word of slope $1-\alpha$ with phase
+$-\rho$ are complementary, and their values sum to $(1-t)^{-1}$.
+
+\section{Nonempty block images}\label{sec:images}
+
+A coding in Theorem~\ref{th:morphic} can be replaced by a morphism
+whose images have different lengths. The field in the conclusion
+continues to depend only on the digits that occur.
+
+\begin{theorem}\label{th:blocks}
+Let $w,\sigma$ satisfy the hypotheses of Theorem~\ref{th:morphic}.
+Assign to each letter $a$ a nonempty finite word $\tau(a)$ over
+$\alg$. Then all the conclusions of Theorem~\ref{th:main} hold
+for the concatenation $d=\tau(w_0)\tau(w_1)\cdots$.
+\end{theorem}
+\begin{proof}
+Replace $a$ by the word $J(a)$ of letters $(a,j)$,
+$0\le j<|\tau(a)|$, in increasing order. On this enlarged alphabet
+define
+\[
+ \widehat\sigma(a,0)=J(\sigma(a)),\qquad
+ \widehat\sigma(a,j)=\varnothing\quad(j>0),
+\]
+where $\varnothing$ denotes the empty word. Then
+$\widehat\sigma J=J\sigma$, so $J(w)$ is fixed and every new
+letter occurs. If $Me=\lambda e$ with $e\ne0$ and $|\lambda|>1$,
+assign weight $e_a$ to $(a,0)$ and zero to every other tag of $a$.
+The sum of the weights in $\widehat\sigma(a,0)$ is $\lambda e_a$.
+Thus the new incidence matrix still has an expanding eigenvalue.
+Read the $j$-th digit of $\tau(a)$ at $(a,j)$ and apply
+Theorem~\ref{th:morphic}.
+\end{proof}
+
+\subsection{A binary example}
+Cappallo \cite[Theorem~1.1]{Cap} studies the irrationality exponent
+of irrational numbers whose integer-base expansions have a tail
+given by a nonempty block image of the word
+\[
+ \omega=01\,\varphi(01)\,\varphi^2(01)\cdots,\qquad
+ \varphi(0)=100,\quad\varphi(1)=1001.
+\]
+For a nonempty block $U$ put
+\[
+ F_U(z)=\word U+t^{|U|}z,\qquad H(U)=\frac{\word U}{1-t^{|U|}}.
+\]
+Then $F_{UV}=F_U\circ F_V$ and $H(U)$ is the unique fixed point
+of $F_U$. We take $F_\varnothing$ to be the identity.
+
+For ordinary digits in base $b\ge2$, the rationality test already
+follows from \cite[\S2]{Cap}. In our indexing, the value for blocks
+$U,V$ equals
+\[
+ H(U)+(1-t^{|V|})\bigl(H(V)-H(U)\bigr)F(t^{|U|},t^{|V|}),
+ \qquad t=1/b,
+\]
+where $F$ is Cappallo's series over the positions of the ones.
+He proves that this specialization of $F$ is irrational.
+Thus rationality is equivalent to $H(U)=H(V)$. We give a direct
+argument for algebraicity with arbitrary algebraic digits and bases.
+
+\begin{theorem}\label{th:tower}
+Replace $0,1$ in $\omega$ by nonempty blocks $U,V$ of algebraic
+digits, respectively, and denote the resulting word by $d$. Then
+\[
+                  \word d\in\alg\quad\Longleftrightarrow\quad H(U)=H(V).
+\]
+In this case $\word d=H(U)$. For $\beta=b\in\Z$, $b\ge2$, and
+digits in $\{0,\ldots,b-1\}$, the condition is equivalent to $UV=VU$.
+\end{theorem}
+\begin{proof}
+Extend $\varphi$ by $z\mapsto z01$ on a new letter. The fixed point
+$z\omega$ has an incidence eigenvector $(1,1,\sqrt2)$ in the order
+$z,0,1$, with eigenvalue $2+\sqrt2$. Give $z$ the single digit zero.
+If $\word d$ is algebraic, so is $t\word d$. Theorem~\ref{th:blocks}
+gives finitely many tails, a property preserved on deleting the
+initial digit. Let $N$ be a determining length for $d$.
+
+Write $A_j,B_j$ for the block images of $\varphi^j(0),\varphi^j(1)$.
+They satisfy $A_{j+1}=B_jA_j^2$ and $B_{j+1}=A_{j+1}B_j$.
+Choose $j$ with $|B_j|\ge N$. In $d$ the three consecutive cuts
+at the starts of $A_{j+1},B_{j+1},A_{j+2}$ all begin with $B_j$.
+Their tails coincide, say at $y$. Hence $F_{A_{j+1}}$ and
+$F_{B_{j+1}}$ fix $y$. Cancelling the injective $F_{A_{j+1}}$ in
+the second identity gives $F_{B_j}(y)=y$. The first identity now
+gives $F_{A_j}^2(y)=y$, so $F_{A_j}(y)=y$ by strict contraction.
+Descending to level zero yields $H(U)=H(V)$.
+
+Conversely, if both maps fix $y$, so does every concatenation
+of them. Taking longer and longer complete prefixes gives $\word d=y$.
+Finally, cross multiplication gives $H(U)=H(V)$ if and only if
+$\word{UV}=\word{VU}$. In the stated radix alphabet, equal-length
+finite strings have unique values, which proves the last assertion.
+\end{proof}
+
+For instance, in base two the blocks $01$ and $0101$ give $2/3$
+with our indexing, whereas $01$ and $10$ give a transcendental
+number. In a redundant alphabet commutation is unnecessary.
+In base $(1+\sqrt5)/2$ the distinct blocks $100,011$
+have the same periodic value.
+
+\appendix
+\section{A direct argument for Arnoux--Rauzy words}\label{sec:ar}
+
+We prove the first assertion of
+Corollary~\ref{th:ar}. It uses only Theorem~\ref{th:criterion}
+and Lemma~\ref{lem:list} from the preceding sections. In particular,
+one can dispense with the complexity estimate and the passage to
+finitely many tails. We keep the notation $S_k$ of Section~\ref{sec:greedy}.
+An occurrence in $S_m(b)$ persists at every larger level since
+$L_a(b)$ ends in $b$. A prefix of $w$ may therefore be read in
+a concatenation of level-$k$ blocks for any fixed $k$, possibly
+starting inside the first block.
+
+\subsection*{Common prefixes}
+Put $l_k(b)=|S_k(b)|$, $P_0$ the empty word, and
+\[
+ P_{k+1}=S_k(a_k)P_k,\qquad H_k=|P_k|,\qquad
+ H_{k+1}=H_k+l_k(a_k).
+\]
+The word $P_k$ is a prefix of every infinite concatenation of level-$k$
+blocks $S_k(b)$. This follows by induction, since any level-$(k+1)$
+concatenation starts with $S_k(a_k)$ followed by a level-$k$
+concatenation. Thus $P_k$ is a prefix of $P_{k+1}$ too, by taking
+a common infinite concatenation. The same prefix assertion holds
+for finite concatenations of length at least $H_k$ by appending blocks.
+
+We have $H_k\ge k$ and
+\begin{equation}\label{eq:arlen}
+ l_k(b)=1+H_k-\sum_{\substack{j<k\\a_j=b}} l_j(a_j)
+       \le 1+H_k .
+\end{equation}
+Indeed $l_k(b)$ increases by $l_k(a_k)$ at the next step exactly
+when $b\ne a_k$. In particular $l_k(b)+l_k(c)\ge H_k+2$ for
+$b\ne c$, because the two subtracted sums use disjoint indices.
+
+\subsection*{A bounded list at changes of directive letter}
+At every switch $a_{k-1}\ne a_k$, the block $S_k(a_k)$ has length
+$l_{k-1}(a_{k-1})+l_{k-1}(a_k)\ge H_{k-1}+2$.
+All level-$(k+1)$ blocks start with this block and
+$H_{k+1}+1\le 4(H_{k-1}+1)$. Hence there are unbounded levels $h=k+1$
+at which every block length lies between $n/4$ and $n$, where
+$n=H_h+1$.
+
+At each such level, embed the prefix of length $(4n+1)n$ of $w$ in
+a concatenation of level-$h$ blocks. Fix this one occurrence. Use
+the initial fragment up to the first boundary, empty if already aligned,
+as one more word on the list of full blocks, then apply $f$ to each
+entry. The fragment has length less than $n$. There are at least $4n$
+whole blocks left, since every block has length at most $n$.
+For any $1\le B\le n$, take the fragment and the next $4B$ blocks.
+Their total length is at least $4B(n/4)=Bn$. This proves
+the hypothesis of Lemma~\ref{lem:list} with a list independent of $B$.
+It requires no uniform bound on the gaps between switches.
+
+\subsection*{Equal blocks early in the word}
+
+Suppose $u=f(w)$ has algebraic sum $x=[u]_t$. By
+Theorem~\ref{th:criterion}, $x\in F_u$ and the sums agree at all
+contracting places. Define
+\[
+ T_j=t^{-j}\big(x-[u_0\cdots u_{j-1}]_t\big),\qquad
+                     T_{j+1}=\beta(T_j-u_j).
+\]
+At a place with $|\beta|_s>1$, the $T_j$ are bounded by convergence
+of the tails with a finite digit set. At finite places with
+$|\beta|_s\le1$ they are bounded by the recurrence, with bound one
+outside a fixed finite set. At all remaining Archimedean embeddings
+the ordinary modulus grows at most linearly in $j$.
+
+Consequently for every fixed $C>0$, once $N$ is sufficiently large,
+\begin{equation}\label{eq:tails}
+  0\le i,j\le CN,\quad u_{i+r}=u_{j+r}\ (0\le r<N)
+                            \quad\Longrightarrow\quad T_i=T_j.
+\end{equation}
+Indeed $|T_i-T_j|=O(|t|^N)$ in the original embedding. Its normalized
+factor in the product formula decays exponentially, while all other
+factors together are bounded by a polynomial in $N$. A nonzero
+difference would have product one. This implication holds for all
+large $N$, including lengths far from the scales used for the list.
+
+\subsection*{A common fixed point}
+Every $P_k$ occurs in $w$ starting at a position $s_k\le H_k$.
+To see this, embed the prefix of $w$ of length $2H_k+2$ into a
+deeper image. The first level-$k$ boundary at or after its start is at
+distance at most $H_k$ by \eqref{eq:arlen}, and enough letters remain
+to read $P_k$. For large $k$, the occurrences at $s_k$ and $s_{k+1}$
+agree for $H_k$ letters since $P_k$ is a prefix of $P_{k+1}$.
+Also $s_{k+1}+l_k(a_k)\le3H_k+2$, and $P_k$ occurs there by the
+definition of $P_{k+1}$. Apply \eqref{eq:tails} with $C=4$ for $H_k\ge2$.
+It follows that $T_{s_k}$ has a constant value $c$ for all sufficiently
+large $k$, and both ends of the initial $S_k(a_k)$ at $s_{k+1}$
+have tail value $c$.
+
+For a word $U$, put $F_U(z)=[f(U)]_t+t^{|U|}z$. This is invertible,
+takes the ending tail to the starting tail, and satisfies
+$F_{UV}=F_U\circ F_V$. Thus $F_{S_k(a_k)}$ fixes $c$ for $k\ge k_0$.
+At each such step $F_{S_{k+1}(b)}$ is either unchanged or
+$F_{S_k(a_k)}\circ F_{S_k(b)}$, so fixing $c$ is equivalent at the
+two levels for every $b$. Every $b$ is selected later, hence all
+level-$k_0$ maps fix $c$. Descend the remaining levels. The selected
+letter's map is unchanged, and cancelling it on the left gives the
+property for every other letter. At level zero this says
+$f(b)=(1-t)c$ for every $b$, proving Corollary~\ref{th:ar} by
+contradiction. \hfill$\square$
+
+\subsection*{Formalization}
+The \href{https://github.com/akim330/rational-powers-and-expansions/blob/v2026.12.14/Research/finite-tails/README.md}{\underline{statement guide}} matches the results below to their Lean declarations.
+The \href{https://raw.githubusercontent.com/akim330/rational-powers-and-expansions/v2026.12.14/docs/2026-12-14/finite-tails.zip}{\underline{proof archive}} includes the sources and instructions for checking the proofs.
+
+The Lean supplement proves Theorems~\ref{th:main} and~\ref{th:morphic},
+the Laurent criterion and the greedy, dendric, Arnoux--Rauzy and
+Sturmian conclusions. It follows the direct argument of
+Appendix~\ref{sec:ar} for Arnoux--Rauzy words. The supplement gives
+the correspondence between sections and declarations, including
+the conventions for extension graphs and mechanical words.
+It also verifies the square-indicator example following
+Lemma~\ref{lem:list} and both theorems of Section~\ref{sec:images}.
+
+The supplement documents the adaptation of R.~Stephan's Lean proof
+of the number-field Subspace Theorem used in Section~\ref{sec:separation}.
+
+\subsection*{Use of artificial intelligence}
+GPT-6.3 Astra was used extensively in developing the mathematical
+arguments, formalizing the proofs in Lean, and preparing the manuscript.
+
+\begin{thebibliography}{99}
+\bibitem{AB} B.~Adamczewski and Y.~Bugeaud,
+\href{https://doi.org/10.4007/annals.2007.165.547}{On the complexity of algebraic numbers I. Expansions in integer bases},
+\emph{Ann. of Math.} (2) \textbf{165} (2007), 547--565.
+
+\bibitem{ACL} B.~Adamczewski, J.~Cassaigne and M.~Le Gonidec,
+\href{https://doi.org/10.1090/tran/7915}{On the computational complexity of algebraic numbers: the Hartmanis--Stearns problem revisited},
+\emph{Trans. Amer. Math. Soc.} \textbf{373} (2020), 3085--3115.
+
+\bibitem{AF} B.~Adamczewski and C.~Faverjon,
+\href{https://annals.math.princeton.edu/2026/204-2/p01}{Mahler's method in several variables and finite automata},
+\emph{Ann. of Math.} (2) \textbf{204} (2026), 455--533.
+
+\bibitem{AFHM} B.~Adamczewski and C.~Faverjon,
+\href{https://adamczewski.perso.math.cnrs.fr/RegularSingular2.pdf}{Mahler's method in several variables II: Applications to base change problems and finite automata},
+preprint.
+
+\bibitem{AS} J.-P.~Allouche and J.~Shallit,
+\emph{Automatic Sequences: Theory, Applications, Generalizations},
+Cambridge University Press, Cambridge, 2003.
+
+\bibitem{BP} A.~Best and Y.~Peres,
+The Pisot substitution conjecture via edit exponents,
+\href{https://hexagonmath.org/2612.00557v1}{Hexagon 2612.00557v1} (2026).
+
+\bibitem{D} V.~Berth\'e, F.~Dolce, F.~Durand, J.~Leroy and D.~Perrin,
+\href{https://doi.org/10.1142/S0129054118420017}{Rigidity and substitutive dendric words},
+\emph{Internat. J. Found. Comput. Sci.} \textbf{29} (2018), 705--720.
+
+\bibitem{Cap} T.~Cappallo, A common irrationality exponent for block
+images of a morphic word,
+\href{https://hexagonmath.org/2612.01803v1}{Hexagon 2612.01803v1} (2026).
+
+\bibitem{Dev} R.~Devyatov,
+\href{https://mccme.ru/~deviatov/publications/sequence-full/v10/sequence-full.v10.pdf}{On factor complexity of morphic sequences},
+preprint, version of 13 December 2015.
+
+\bibitem{Esp} B.~Espinoza,
+The structure of low complexity subshifts,
+\href{https://arxiv.org/abs/2305.03096}{arXiv:2305.03096} (2023).
+
+\bibitem{ES} J.-H.~Evertse and H.~P.~Schlickewei,
+\href{https://pub.math.leidenuniv.nl/~evertsejh/98-absolute.pdf}{The Absolute Subspace Theorem and linear equations with unknowns from a multiplicative group},
+in \emph{Number Theory in Progress}, vol.~1, de Gruyter, Berlin,
+1999, 121--142.
+
+\bibitem{Goel} D.~Goel,
+The block complexity of algebraic numbers is effectively superlinear,
+\href{https://hexagonmath.org/2612.01123v1}{Hexagon 2612.01123v1} (2026).
+
+\bibitem{Graham} P.~Graham,
+Every morphic infinite word has cost zero,
+\href{https://hexagonmath.org/2612.00462v1}{Hexagon 2612.00462v1} (2026).
+
+\bibitem{Kebis} P.~Kebis,
+\href{https://ora.ox.ac.uk/objects/uuid:a23ad776-81d2-4fcb-8c63-4923295ab0c5}{Transcendence of numbers related to episturmian words},
+master's thesis, University of Oxford, 2023.
+
+\bibitem{K} P.~Kebis, F.~Luca, J.~Ouaknine, A.~Scoones and J.~Worrell,
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2024.144}{On transcendence of numbers related to Sturmian and Arnoux--Rauzy words},
+in \emph{51st International Colloquium on Automata, Languages, and Programming},
+LIPIcs \textbf{297} (2024), 144:1--144:15.
+
+\bibitem{KLOS} P.~Kebis, F.~Luca, J.~Ouaknine, A.~Scoones and J.~Worrell,
+\href{https://doi.org/10.1017/etds.2026.10324}{Transcendence for Pisot morphic words over an algebraic base},
+\emph{Ergodic Theory Dynam. Systems} \textbf{46} (2026), 3025--3046.
+
+\bibitem{CA} \emph{Critical arcs for powers of rational numbers},
+companion preprint, 2026.
+
+\bibitem{QR} \emph{Factor complexity in finite records of rational powers
+and greedy expansions}, companion preprint, 2026.
+
+\bibitem{L} M.~Lothaire, \emph{Algebraic Combinatorics on Words},
+Cambridge University Press, Cambridge, 2002.
+
+\bibitem{LOW} F.~Luca, J.~Ouaknine and J.~Worrell,
+\href{https://doi.org/10.1112/blms.70033}{Transcendence of Hecke--Mahler series},
+\emph{Bull. Lond. Math. Soc.} \textbf{57} (2025), 1360--1368.
+
+\bibitem{Masser} D.~W.~Masser,
+\href{https://doi.org/10.1093/qjmath/50.198.207}{Algebraic independence properties of the Hecke--Mahler series},
+\emph{Q. J. Math.} \textbf{50} (1999), 207--230.
+
+\bibitem{Nish} K.~Nishioka,
+\href{https://numdam.org/item/CM_1994__92_1_87_0/}{Algebraic independence by Mahler's method and $S$-unit equations},
+\emph{Compos. Math.} \textbf{92} (1994), 87--110.
+
+\bibitem{Pan} J.-J.~Pansiot,
+\href{https://doi.org/10.1007/3-540-13345-3_34}{Complexit\'e des facteurs des mots infinis engendr\'es par morphismes it\'er\'es},
+in \emph{Automata, Languages and Programming}, Lecture Notes in
+Comput. Sci. \textbf{172}, Springer, Berlin, 1984, 380--389.
+
+\bibitem{RV} M.~Ru and P.~Vojta,
+Schmidt's Subspace Theorem with moving targets,
+\emph{Invent. Math.} \textbf{127} (1997), 51--65.
+
+\bibitem{SS} J.~Seo and W.~Steiner,
+Transcendence of dendric beta-expansions with pure discrete spectrum,
+\href{https://arxiv.org/abs/2610.00856v2}{arXiv:2610.00856v2} (2026).
+
+\bibitem{Weights} R.~Stephan,
+The Evertse--Ferretti interval result for a set of weights, and the
+exponent $1/2$ in three complexity bounds,
+\href{https://arxiv.org/abs/2611.16536}{arXiv:2611.16536} (2026).
+
+\bibitem{Weaver} Lyapunov Weaver,
+\href{https://rstation.ai/problems/collatz/papers/173/v1}{Finite descent and superlinear factor complexity in rational Collatz dynamics},
+rStation, paper 173, version 1 (2026).
+\end{thebibliography}
+\end{document}

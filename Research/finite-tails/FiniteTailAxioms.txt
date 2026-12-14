@@ -1,0 +1,243 @@
+def Cobham.factorAt : {A : Type} → (ℕ → A) → (n : ℕ) → ℕ → Fin n → A :=
+fun {A} w n i r => w (i + ↑r)
+def Cobham.complexity : {A : Type} → (ℕ → A) → ℕ → ℕ :=
+fun {A} w n => (Set.range (Cobham.factorAt w n)).ncard
+def Cobham.LowComplexity : {A : Type} → (ℕ → A) → Prop :=
+fun {A} w => ∃ C, ∀ (L : ℕ), ∃ n ≥ L, Cobham.complexity w n ≤ C * n
+def Cobham.CommonLinear : {I A : Type} → (I → ℕ → A) → Prop :=
+fun {I A} w => ∃ C, ∀ (L : ℕ), ∃ n ≥ L, ∀ (i : I), Cobham.complexity (w i) n ≤ C * n
+def Cobham.tailSeries : {A : Type} → ℂ → (A → ℂ) → (ℕ → A) → ℕ → ℂ :=
+fun {A} t f w j => ∑' (k : ℕ), f (w (j + k)) * t ^ k
+@[reducible] def Cobham.digitTails : ℂ → (ℕ → ℂ) → ℕ → ℂ :=
+fun t d => Cobham.tailSeries t id d
+def Cobham.LocallyDetermined : ℂ → (ℕ → ℂ) → Prop :=
+fun t d =>
+  ∃ n, ∀ (i j : ℕ), Cobham.factorAt d n i = Cobham.factorAt d n j → Cobham.digitTails t d i = Cobham.digitTails t d j
+def Cobham.DigitAgreement : ℂ → (ℕ → ℂ) → Prop :=
+fun t d =>
+  let F := IntermediateField.adjoin ℚ (insert t (Set.range d));
+  have τ := ⟨t, ⋯⟩;
+  have u := fun j => ⟨d j, ⋯⟩;
+  ∃ (hx : Cobham.digitTails t d 0 ∈ F),
+    ∀ (v : AbsoluteValue ↥F ℝ),
+      v τ < 1 →
+        HasSum (fun j => (algebraMap (↥F) v.Completion) (u j * τ ^ j))
+          ((algebraMap (↥F) v.Completion) ⟨Cobham.digitTails t d 0, hx⟩)
+def Cobham.TailCriterion : ℂ → (ℕ → ℂ) → Prop :=
+fun t d =>
+  (IsAlgebraic ℚ (Cobham.digitTails t d 0) ↔ (Set.range (Cobham.digitTails t d)).Finite) ∧
+    ((Set.range (Cobham.digitTails t d)).Finite ↔ Cobham.LocallyDetermined t d) ∧
+      (IsAlgebraic ℚ (Cobham.digitTails t d 0) → Cobham.DigitAgreement t d)
+Cobham.compress {A : Type} [Fintype A] (w : ℕ → A) (C n : ℕ) (pos : 0 < n) (few : Cobham.complexity w (3 * n) ≤ C * n) :
+  ∃ U,
+    (∀ (q : Cobham.BlockKey C A), 0 < (U q).length ∧ (U q).length ≤ (C + 1) * n) ∧
+      ∀ B ≤ n, ∃ m, B * n ≤ m ∧ m ≤ (B + (C + 1)) * n ∧ Cobham.Route w U 0 m (2 * (B * (C + 2)))
+Cobham.common_tails_bounded {I A K : Type} [Fintype I] [Fintype A] [Field K] [NumberField K] {t x : K} {C : ℕ}
+  {N : ℕ → ℕ} (ι : K →+* ℂ) (nt : t ≠ 0) (small : ‖ι t‖ < 1) (w : I → ℕ → A) (f : I → A → K)
+  (good : Cobham.commonScales w C N)
+  (sum : HasSum (fun j => ι (Cobham.combine f (Cobham.parallel w j)) * ι t ^ j) (ι x)) (u : AbsoluteValue K ℝ)
+  (place : Cobham.IsPlace u) (other : u t < 1) :
+  ∃ M, ∀ (j : ℕ), u (Cobham.tails t⁻¹ (Cobham.combine f) (Cobham.parallel w) x j) ≤ M
+Cobham.finite_tails {β : ℂ} (alg : IsAlgebraic ℚ β) (big : 1 < ‖β‖) (d : ℕ → ℂ) (finite : (Set.range d).Finite)
+  (digits : ∀ (i : ℕ), IsAlgebraic ℚ (d i)) (few : Cobham.LowComplexity d) : Cobham.TailCriterion β⁻¹ d
+Cobham.finite_tails_simultaneous {I : Type} [Fintype I] {β : ℂ} (alg : IsAlgebraic ℚ β) (big : 1 < ‖β‖) (w : I → ℕ → ℂ)
+  (fin : ∀ (i : I), (Set.range (w i)).Finite) (digits : ∀ (i : I) (j : ℕ), IsAlgebraic ℚ (w i j))
+  (few : Cobham.CommonLinear w) (c : I → ℂ) (hc : ∀ (i : I), IsAlgebraic ℚ (c i)) :
+  Cobham.TailCriterion β⁻¹ fun j => ∑ i, c i * w i j
+Cobham.weighted_tail_iff {I A : Type} [Fintype I] {β : ℂ} (alg : IsAlgebraic ℚ β) (big : 1 < ‖β‖) (w : I → ℕ → A)
+  (fin : ∀ (i : I), (Set.range (w i)).Finite) (few : Cobham.CommonLinear w) (f : I → A → ℂ)
+  (hd : ∀ (i : I) (a : A), IsAlgebraic ℚ (f i a)) (c : I → ℂ) (hc : ∀ (i : I), IsAlgebraic ℚ (c i)) :
+  IsAlgebraic ℚ (∑ i, c i * Cobham.tailSeries β⁻¹ (f i) (w i) 0) ↔
+    (Set.range fun j => ∑ i, c i * Cobham.tailSeries β⁻¹ (f i) (w i) j).Finite
+Cobham.greedy_dichotomy {β y : ℝ} (alg : IsAlgebraic ℚ β) (big : 1 < β) (hy : IsAlgebraic ℚ y) (lo : 0 ≤ y) (hi : y ≤ 1)
+  (r : ℕ → ℝ) (init : r 0 = y) (step : ∀ (i : ℕ), r (i + 1) = β * r i - ↑⌊β * r i⌋) :
+  have d := fun i => ⌊β * r i⌋;
+  (∃ i p, 0 < p ∧ ∀ (k : ℕ), d (i + k + p) = d (i + k)) ∨
+    Filter.Tendsto (fun n => ↑(Cobham.complexity d n) / ↑n) Filter.atTop Filter.atTop
+Cobham.rational_base_one {β : ℝ} (rat : β ∈ Set.range Rat.cast) (notInt : β ∉ Set.range Int.cast) (big : 1 < β)
+  (r : ℕ → ℝ) (init : r 0 = 1) (step : ∀ (i : ℕ), r (i + 1) = β * r i - ↑⌊β * r i⌋) :
+  Filter.Tendsto (fun n => ↑(Cobham.complexity (fun i => ⌊β * r i⌋) n) / ↑n) Filter.atTop Filter.atTop
+Cobham.three_halves_one (r : ℕ → ℝ) (init : r 0 = 1) (step : ∀ (i : ℕ), r (i + 1) = 3 / 2 * r i - ↑⌊3 / 2 * r i⌋) :
+  Filter.Tendsto (fun n => ↑(Cobham.complexity (fun i => ⌊3 / 2 * r i⌋) n) / ↑n) Filter.atTop Filter.atTop
+def Cobham.factors : {A : Type} → (ℕ → A) → [Fintype A] → (n : ℕ) → Finset (Fin n → A) :=
+fun {A} w [Fintype A] n => ⋯.toFinset
+def Cobham.center : {A : Type} → {n m : ℕ} → (off : ℕ) → off + n ≤ m → (Fin m → A) → Fin n → A :=
+fun {A} {n m} off le x r => x ⟨off + ↑r, ⋯⟩
+def Cobham.extensionConnected : {A : Type} → (ℕ → A) → (n : ℕ) → (Fin n → A) → Prop :=
+fun {A} w n p =>
+  ∀ (L R : (Fin (n + 1) → A) → Prop),
+    (∀ (a : ℕ),
+        Cobham.factorAt w n (a + 1) = p → (L (Cobham.factorAt w (n + 1) a) ↔ R (Cobham.factorAt w (n + 1) (a + 1)))) →
+      ∀ (i j : ℕ),
+        Cobham.factorAt w n i = p →
+          Cobham.factorAt w n j = p → R (Cobham.factorAt w (n + 1) i) → R (Cobham.factorAt w (n + 1) j)
+def Cobham.Dendric : {A : Type} → [Fintype A] → (ℕ → A) → Prop :=
+fun {A} [Fintype A] w =>
+  ∀ (n : ℕ),
+    ∀ p ∈ Cobham.factors w n,
+      Cobham.extensionConnected w n p ∧
+        {e ∈ Cobham.factors w (n + 2) | Cobham.center 1 ⋯ e = p}.card + 1 =
+          {a ∈ Cobham.factors w (n + 1) | Cobham.center 1 ⋯ a = p}.card +
+            {b ∈ Cobham.factors w (n + 1) | Cobham.center 0 ⋯ b = p}.card
+Cobham.dendric_transcendence {A : Type} {w : ℕ → A} [Fintype A] (h : Cobham.Dendric w) (f : A → ℂ)
+  (digits : ∀ (a : A), IsAlgebraic ℚ (f a)) (diff : ∃ i j, f (w i) ≠ f (w j)) {β : ℂ} (alg : IsAlgebraic ℚ β)
+  (big : 1 < ‖β‖) : Transcendental ℚ (∑' (j : ℕ), f (w j) * β⁻¹ ^ j)
+def Cobham.SeparateSlopes : {I : Type} → (I → ℝ) → Prop :=
+fun {I} a => (∀ (i : I), a i ∉ ℚ ∙ 1) ∧ ∀ (i j : I), i ≠ j → a j ∉ Submodule.span ℚ {1, a i}
+def Cobham.reading : Bool → ℝ → ℤ :=
+fun upper x => if upper = true then ⌈x⌉ else ⌊x⌋
+def Cobham.rotationWord : Bool → ℝ → ℝ → ℕ → ℤ :=
+fun upper a ρ k => Cobham.reading upper (ρ + ↑(k + 1) * a) - Cobham.reading upper (ρ + ↑k * a)
+def Cobham.slopeValue : ℂ → ℝ → ℝ → Bool → ℂ :=
+fun β a ρ b => Cobham.tailSeries β⁻¹ (fun z => ↑z) (Cobham.rotationWord b a ρ) 0
+Cobham.sturmian_pairwise {I : Type} [Fintype I] {a : I → ℝ} {β : ℂ} (sep : Cobham.SeparateSlopes a)
+  (domain : ∀ (i : I), a i ∈ Set.Ioo 0 1) (b : I → Bool) (ρ : I → ℝ) (alg : IsAlgebraic ℚ β) (big : 1 < ‖β‖) :
+  LinearIndependent ↥(algebraicClosure ℚ ℂ) fun j => j.elim 1 fun i => Cobham.slopeValue β (a i) (ρ i) (b i)
+Cobham.sturmian_independence {I : Type} [Fintype I] {a : I → ℝ} {β : ℂ}
+  (joint : LinearIndependent ℚ fun i => i.elim 1 a) (domain : ∀ (i : I), a i ∈ Set.Ioo 0 1) (b : I → Bool) (ρ : I → ℝ)
+  (alg : IsAlgebraic ℚ β) (big : 1 < ‖β‖) :
+  LinearIndependent ↥(algebraicClosure ℚ ℂ) fun j => j.elim 1 fun i => Cobham.slopeValue β (a i) (ρ i) (b i)
+def Cobham.slowFactors : {A : Type} → (ℕ → A) → Prop :=
+fun {A} w => ∀ (r : ℝ), 1 < r → ∀ (d : ℕ) (C : ℝ), ∃ n, C * (↑(Cobham.complexity w n) + 1) ^ d < r ^ n
+def Cobham.MovingPrefixes : {K I : Type} →
+  [inst : Field K] → [NumberField K] → Ultrafilter ℕ → K → (ℕ → K) → (ℕ → ℕ) → (I → ℕ → K) → Prop :=
+fun {K I} [Field K] [NumberField K] F t u N b =>
+  ∀ (B : ℕ),
+    1 ≤ B →
+      ∃ m D,
+        (∀ᶠ (k : ℕ) in ↑F, B * N k ≤ m k) ∧
+          ↑D ∈ Cobham.movingRing F t N ∧
+            (↑fun k => D k * Cobham.prefixValue t u (m k)) ∈
+                Submodule.span (↥(Cobham.movingRing F t N)) (Set.range fun i => ↑(b i)) ∧
+              ∀ (v : AbsoluteValue K ℝ),
+                Cobham.IsPlace v → v t < 1 → ∃ c C, 0 < c ∧ ∀ᶠ (k : ℕ) in ↑F, c ≤ v (D k) ∧ v (D k) ≤ C
+Cobham.finite_list_tail_iff {A K I J : Type} [Fintype A] [Field K] [Fintype I] [Fintype J] [NumberField K] {N : ℕ → ℕ}
+  {b : I → ℕ → K} {ℓ : J → ℕ → ℤ} {t : K} (ι : K →+* ℂ) (nt : t ≠ 0) (small : ‖ι t‖ < 1) (f : A → K) (w : ℕ → A)
+  (slow : Cobham.slowFactors w) (data : Cobham.FiniteList t (f ∘ w) N b ℓ) :
+  IsAlgebraic ℚ (Cobham.tailSeries (ι t) (⇑ι ∘ f) w 0) ↔ (Set.range (Cobham.tailSeries (ι t) (⇑ι ∘ f) w)).Finite
+Cobham.moving_prefix_tails {A K I : Type} [Fintype A] [Field K] [Fintype I] [NumberField K] {N : ℕ → ℕ} {b : I → ℕ → K}
+  {t x : K} (F : Ultrafilter ℕ) (free : ↑F ≤ Filter.atTop) (ι : K →+* ℂ) (nt : t ≠ 0) (small : ‖ι t‖ < 1) (f : A → K)
+  (w : ℕ → A) (slow : Cobham.slowFactors w) (sum : HasSum (fun j => ι (f (w j)) * ι t ^ j) (ι x))
+  (large : ∀ (k : ℕ), k + 1 ≤ N k) (height : ∃ H, 0 ≤ H ∧ ∀ (i : I) (k : ℕ), Height.logHeight₁ (b i k) ≤ H * ↑(N k))
+  (integral : ∃ S, ∀ (i : I) (k : ℕ), ∀ a ∉ S, a (b i k) ≤ 1) (data : Cobham.MovingPrefixes F t (f ∘ w) N b) :
+  (Set.range (Cobham.tailSeries (ι t) (⇑ι ∘ f) w)).Finite
+Cobham.constant_of_connected_tails {A : Type} {w : ℕ → A} {β : ℂ} {T : ℕ → ℂ} {f : A → ℂ} (big : 1 < ‖β‖)
+  (step : ∀ (i : ℕ), T (i + 1) = β * (T i - f (w i))) (fin : (Set.range T).Finite) (conn : Cobham.connectedExtensions w)
+  (i j : ℕ) : f (w i) = f (w j)
+Cobham.greedy_periodic_of_finite (β : ℝ) (T : ℕ → ℝ) (step : ∀ (i : ℕ), T (i + 1) = β * (T i - ↑⌊T i⌋))
+  (fin : (Set.range T).Finite) : ∃ i p, 0 < p ∧ ∀ (k : ℕ), ⌊T (i + k + p)⌋ = ⌊T (i + k)⌋
+'ArnouxRauzy.matched_growth' depends on axioms: [propext, Quot.sound]
+'ArnouxRauzy.finite_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArnouxRauzy.matched_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArnouxRauzy.agreement_of_places' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ArnouxRauzy.constant_of_places' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.finite_lattice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.clear_moving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.impossible_saving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.no_moving_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.segment_of_factor' depends on axioms: [propext, Quot.sound]
+'Cobham.visit_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.growth_by_visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.state_collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.arch_by_visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.exponential_of_infinite_tails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.finite_tails_of_places' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.tailSeries_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.field_of_finite_tails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.finite_series_of_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.finite_list_tail_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.moving_prefix_tails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.digits_periodic_of_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.greedy_periodic_of_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.determined_of_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.constant_of_connected_tails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.factor_eq_iff' depends on axioms: [Quot.sound]
+'Cobham.slide_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.complexity_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.spare_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.mark_vertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Marking.propagate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Marking.next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Marking.arc_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Marking.arc_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Marking.truncate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Marking.returns_commute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Marking.dictionary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.slice_size' does not depend on any axioms
+'Cobham.slice_split' depends on axioms: [propext, Quot.sound]
+'Cobham.get_marking' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.idle_route' depends on axioms: [propext]
+'Cobham.Marking.jump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Marking.trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.compress' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.block_append' depends on axioms: [propext, Quot.sound]
+'Cobham.block_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.block_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.choose_offsets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.offset_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.route_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.binomials_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.binomials_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.block_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.combined_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.value_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.cut_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.common_tails_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.working_scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.parallel_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.finite_parallel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.tail_hasSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.tail_recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.tail_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.simultaneous_tail_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.finite_tail_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.greedy_states' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.complexity_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.finite_alphabet_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.low_of_not_superlinear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.series_of_states' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.greedy_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.center_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Dendric.difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.Dendric.low' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.factor_of_segment' depends on axioms: [propext, Quot.sound]
+'Cobham.Dendric.chains' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.dendric_transcendence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.monomial_translate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.translate_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.torus_annihilator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.frequency_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.linear_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.separate_of_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.prescribe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.avoid_phases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.isolated_phase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.orbit_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.reading_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.reading_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.reading_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.rotation_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.binary_readings' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.rotation_complexity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.reading_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.reading_jump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.both_sides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.isolated_digits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.finite_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.weighted_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.weighted_tail_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.weighted_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.isolated_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.one_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.zero_coeff_of_states' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.sturmian_coefficients' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.sturmian_pairwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.sturmian_independence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.digit_recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.digit_local_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.digit_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.finite_tails_simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.finite_tails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.integral_of_greedy_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.rational_base_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cobham.three_halves_one' depends on axioms: [propext, Classical.choice, Quot.sound]

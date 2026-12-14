@@ -1,0 +1,1100 @@
+% Self-contained source for AMS-LaTeX. All references are included below.
+\documentclass[11pt,reqno,letterpaper]{amsart}
+\usepackage[letterpaper,textwidth=6.0in,textheight=8.99in,centering,headheight=15pt,headsep=17pt]{geometry}
+\usepackage{amssymb,mathtools,microtype}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+% Results share a counter within each section. Parentheses identify equations.
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\numberwithin{equation}{section}
+% Number systems and the two integer rounding operations used in the text.
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\setlength{\emergencystretch}{1.2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+% Throughout, beta=p/q is expanding and t=q/p is contracting.
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\hypersetup{pdftitle={Critical arcs for powers of rational numbers}}
+\begin{document}
+\title{Critical arcs for powers of rational numbers}
+% These first-page links point to the exact Lean declarations for this edition.
+\thanks{Lean proofs of \href{https://github.com/akim330/rational-powers-and-expansions/blob/v2026.12.14/Proofs/NumberTheory/CriticalArc.lean\#L2096}{\underline{Theorem~1.1}} and
+\href{https://github.com/akim330/rational-powers-and-expansions/blob/v2026.12.14/Proofs/NumberTheory/ArcConsequences.lean\#L43}{\underline{Corollary~1.2}}.\enspace
+\href{https://github.com/akim330/rational-powers-and-expansions/blob/v2026.12.14/Research/critical-arcs/README.md}{\underline{Verification guide}}.}
+\date{December 14, 2026}
+\subjclass[2020]{Primary 11J71, 11K06; Secondary 11J87, 68R15}
+\keywords{Fractional parts, rational powers, Sturmian words, factor complexity, Subspace Theorem}
+\begin{abstract}
+We answer a question of Flatto, Lagarias and Pollington on the
+fractional parts of powers of rational numbers.
+Let $p>q\ge2$ be coprime integers and $\xi$ a nonzero real number.
+Among the first $N$ terms of $\xi(p/q)^j$ modulo one, at least
+$c_{p,q}\log N$ lie outside any prescribed closed arc of length
+$1/p$, for all sufficiently large $N$ depending on $p,q,\xi$
+but uniform in the arc. We prove this by combining balance of the
+binary error word during confinement with divisibility estimates
+for the corresponding integer recurrence. In a separate argument using the Subspace Theorem, we prove
+a superlinear lower bound for the factor complexity of the errors
+of lifts with bounded remainders. This gives an escape estimate
+for periodically varying arcs of slightly greater length. We also
+show that the multipliers admitting a lift of zero entropy with
+bounded remainders form a set of Hausdorff dimension zero.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+How short an interval can contain all the fractional parts of a
+geometric progression? In 1968 Mahler \cite{Mahler} asked whether
+there exists a positive real number $\xi$ such that
+\[
+             0\le\{\xi(3/2)^j\}<1/2\qquad(j\ge0).
+\]
+Such a multiplier is called a $Z$-number. The question of its
+existence remains open.
+
+For a general rational ratio $\beta=p/q$, where $p>q\ge2$ are
+coprime integers, Flatto, Lagarias and Pollington
+\cite[Theorems 1.4 and 3.1]{FLP} proved in 1995 that
+\[
+ \limsup_{j\to\infty}\{\xi\beta^j\}-
+ \liminf_{j\to\infty}\{\xi\beta^j\}\ge 1/p
+ \qquad(\xi>0).
+\]
+Thus no interval of length less than $1/p$ can contain all the
+fractional parts. At length $1/p$ the estimate still allows them
+to approach both endpoints from within the interval.
+
+Flatto, Lagarias and Pollington showed that for a dense set of
+$s\in[0,1-1/p]$ there is no $\xi>0$ satisfying
+\[
+               s\le\{\xi\beta^j\}<s+1/p\qquad(j\ge0).
+\]
+They asked whether this holds for every such $s$ \cite[p.~138]{FLP}.
+We answer this question affirmatively. For $\beta=3/2$ the width
+in this question is $1/3$, compared with $1/2$ in Mahler's problem.
+
+Bugeaud \cite{Bugeaud} proved the assertion for almost every $s$.
+Dubickas \cite[Theorem 1]{Dub09} proved Theorem~\ref{thm:flp}
+when $p<q^2$, and subsequently treated $p>q^2$ for algebraic
+multipliers \cite{Dub19}. For $p>q^2$ Stephan \cite{Stephan}
+excluded confinement in individual intervals by finite block
+certificates. His subsequent criteria \cite[Theorems~A--C]{Schemas}
+apply to families of half-open intervals selected by the parameter
+$\{(p-q)s\}$ and give explicit escape times in the certified cases.
+
+We allow both endpoints and intervals that cross an integer.
+Write $I(s,w)$ for the image of $[s,s+w]$ in $\R/\Z$, where
+$s\in\R$ and $0\le w<1$, and put $t=\beta^{-1}=q/p$.
+
+\begin{theorem}\label{thm:flp}
+For every $\xi\in\R\setminus\{0\}$ and every $s\in\R$ there are
+infinitely many integers $j\ge0$ for which
+\[
+                    \xi\beta^j\bmod 1\notin I(s,1/p).
+\]
+\end{theorem}
+
+\begin{corollary}\label{cor:log}
+There is a constant $c=c(p,q)>0$ such that for every nonzero real
+$\xi$ and all integers $N\ge N_0(p,q,\xi)$,
+\[
+ \inf_{s\in\R}\#\{0\le j<N:\ \xi\beta^j\bmod 1\notin I(s,1/p)\}
+ \ \ge\ c\log N .
+\]
+\end{corollary}
+
+We call an index counted in Corollary~\ref{cor:log} an \emph{escape}.
+The dependence of $N_0$ on $\xi$ is necessary. For $\xi=q^m$ the
+first $m+1$ terms are integers and hence all belong to any arc
+containing zero. The corollary gives no uniform lower bound on
+the distance of an escaping point from the arc. In particular it
+does not imply strict inequality in the bound for the span of the
+limit points.
+
+\subsection{Two block lengths}
+Write
+\begin{equation}\label{eq:lift}
+ \xi\beta^j=g_j+y_j,\qquad g_j\in\Z,\qquad
+ d_j=qg_{j+1}-pg_j=py_j-qy_{j+1}.
+\end{equation}
+During a stay in $I(s,1/p)$ choose $y_j\in[s,s+1/p]$. The integers
+$d_j$ then take at most two consecutive values. Dubickas
+\cite[Theorem 3]{Dub09} showed that permanent confinement would give a
+Sturmian word. We shall need a finite counterpart. On any such run
+the errors, after translation, form a balanced binary word.
+
+Suppose two blocks of $k$ errors agree at positions $i<j$. Then
+$q^k$ divides $g_j-g_i$. Balance gives a repetition with $j\le k+1$
+in a sufficiently long record, but the bound $|g_j-g_i|\ll_\xi\beta^j$
+ceases to give a contradiction when $\beta>q$. The example $5/2$
+already exhibits this difficulty.
+
+We shall instead decompose the word into two blocks of lengths $m,n$
+for which the small integral combinations of $m$ and $n$ are well
+separated. At the cuts between blocks the two recurrences admit a
+common change of variable. It leads to a polynomial in $t^m,t^n$
+whose low-degree terms can be made to vanish. Divisibility first
+forces an associated integer to be zero. A second, more precise
+congruence isolates a single nonzero coefficient. This proves both
+results above in Section~\ref{sec:finite}.
+
+\subsection{Periodic targets and factor complexity}
+One can ask for a fixed number of escapes even if the position of
+the arc varies periodically and its length exceeds $1/p$ by a small
+amount. Applying Theorem~\ref{thm:flp} to each progression of common
+difference $D$ would give only the width $1/p^D$.
+For sums of rational exponentials, Chen, Ye and Zheng
+\cite[Theorem~1.1]{CYZ} give a lower bound for the span of
+fractional-part limit points on some residue class modulo $D$.
+For a single ratio $p/q$ their bound is $1/p$. This excludes
+confinement to shorter intervals in all phases, but allows equality
+of the span with the length of a closed interval. We address this
+endpoint and give a time bound uniform in the positions of the arcs.
+
+\begin{theorem}[Periodic targets]\label{thm:uniform}
+Fix $\eps>0$ and integers $E\ge0$ and $D\ge1$. There are $C>0$ and
+$X_0>1$, depending only on $p,q,\eps,E,D$, with the following property.
+Suppose $X\ge X_0$, $X^{-1}\le|\xi|\le X$, and
+$I_0,\ldots,I_{D-1}$ are closed arcs of lengths at most
+$1/p+X^{-\eps}$. Then
+\[
+ \#\{0\le j\le\ceil{C\log X}:\ \xi\beta^j\bmod 1\notin I_{j\bmod D}\}>E.
+\]
+\end{theorem}
+
+The example $\xi=X=q^m$ following Corollary~\ref{cor:log} shows
+that the logarithmic time scale is necessary, since
+$m=\log X/\log q$.
+
+Our proof uses the following result on the errors in \eqref{eq:lift}.
+For a finite or infinite word $W$ let $P_W(n)$ be the number of
+distinct factors of length $n$, with overlaps allowed. A record of
+$L$ errors uses $L+1$ lifts. All logarithms are natural unless a
+base is indicated.
+
+\begin{theorem}[Bounded remainders]\label{thm:complexity}
+Fix $H,M>0$. Let $n$ tend to infinity through a sequence of
+positive integers and let $L_n/n\to\infty$. For each $n$ choose
+$\xi=\xi_n$ and lifts as in \eqref{eq:lift} satisfying
+\[
+ e^{-Hn}\le|\xi_n|\le e^{Hn},\qquad |y_j|\le M\quad(0\le j\le L_n).
+\]
+Then the word $W_n=d_0\cdots d_{L_n-1}$ satisfies
+\[
+                         P_{W_n}(n)/n\longrightarrow\infty .
+\]
+\end{theorem}
+
+In particular, an infinite record with bounded remainders and fixed
+$\xi\ne0$ has $P(n)/n\to\infty$, by taking $L_n=n^2$. For
+$p/q=3/2$, $\xi=1$ and $g_j=\fl{(3/2)^j+1/2}$, the errors are the
+steering word $T=(2g_{j+1}-3g_j)_{j\ge0}$. Stephan
+\cite[Theorem~1.1]{Steering} proved $P_T(n)/n\to\infty$ and
+subsequently obtained
+\[
+ \limsup_{n\to\infty}\frac{P_T(n)}{n(\log n)^\eta}=\infty
+\]
+first for $\eta<1/4$ \cite[Theorem~1.3]{Exponent} and then for
+$\eta<1/2$ \cite[Theorem~C]{Weights}. Theorem~\ref{thm:complexity}
+gives no logarithmic factor. Its conclusion holds along every
+sequence of admissible finite records, even when the multiplier
+and the integer lifts vary with $n$. For algebraic multipliers
+of controlled height, a companion paper \cite{QR} gives a
+logarithmic gain at some length in each prescribed power window.
+For arbitrary real multipliers we give a dimension estimate in
+Section~\ref{sec:metric}.
+
+For a word $U$ put $[U]_t=\sum_{i=0}^{|U|-1}U_i t^i$.
+For every prefix $V=d_0\cdots d_{h-1}$ we have
+\begin{equation}\label{eq:telescope}
+             pg_0+[V]_t=pt^h g_h=p(\xi-t^h y_h).
+\end{equation}
+The middle expression is small at any prime dividing $q$. The
+right-hand side gives a lower bound at the real place once $h$
+is large compared with $n$. Low factor complexity would allow us
+to express prefixes of increasing length in terms of the same small
+collection of word values. The incompatibility of the two estimates
+then follows from the Subspace Theorem.
+
+The use of the Subspace Theorem to study digit complexity goes back
+in particular to Adamczewski and Bugeaud \cite{AB}. We adapt two steps of
+Weaver's proof for rational Collatz orbits \cite[\S\S3, 8]{Weaver}.
+Marking the terminal factor as well as the branching factors bounds
+the number of words needed to describe a prefix. Translating a
+Laurent polynomial over a box of exponents then gives many independent
+forms with the same local saving. The common
+ratio $t$ in \eqref{eq:telescope} permits a single application of the
+Subspace Theorem with rational forms. Section~\ref{sec:geometry}
+deduces Theorem~\ref{thm:uniform} from Theorem~\ref{thm:complexity}.
+Sections~\ref{sec:compression}--\ref{sec:lower} prove the latter.
+
+\section{An elementary proof at the critical width}\label{sec:finite}
+
+We prove the critical-width results by a finite obstruction to
+balanced recurrences. The two error values may be arbitrarily far
+apart. Only their size and the initial state enter the height bound.
+Throughout this section we use the notation of \eqref{eq:lift}.
+
+A binary word is \emph{balanced} if any two of its factors of the same
+length have counts of ones differing by at most one. An infinite word
+is called aperiodic here if it is not eventually periodic.
+
+\begin{theorem}[Two errors]\label{thm:errors}
+There is a constant $C=C(p,q)$ with the following property.
+Let $H\ge1$ be an integer and let $g_0,\ldots,g_L$ be distinct
+integers. Suppose that
+\[
+       qg_{i+1}-pg_i=f(u_i)\quad(0\le i<L),\qquad
+       \max(|g_0|,|f(0)|,|f(1)|)\le2^H,
+\]
+where $u_0\cdots u_{L-1}$ is balanced and $f:\{0,1\}\to\Z$.
+Then $L<CH$.
+\end{theorem}
+
+\begin{proof}[Deduction of Theorem~\ref{thm:flp} and Corollary~\ref{cor:log}]
+Assume Theorem~\ref{thm:errors}. Consider a run of consecutive
+points in $I(s,w)$, taking $s\in[0,1)$ and $y_j\in[s,s+w]$ in
+\eqref{eq:lift}. Put
+\[
+ w_k=\frac{1+t^k}{p(1+t^{k+1})}
+     =\frac1p+\frac{(1-t)t^k}{p(1+t^{k+1})}\qquad(k\ge1).
+\]
+These numbers decrease to $1/p$.
+
+Suppose $n\ge2$ and $w<w_{n-1}$. We shall compare two
+windows of $k\le n$ errors, beginning at $i$ and $j$. The only
+geometric condition needed is
+\[
+             |y_{i+a}-y_{j+a}|\le w\quad(0\le a\le k).
+\]
+Write $S_i(k)=\sum_{a<k}d_{i+a}$. For $k\ge1$ put
+$\eta_k=t^{k-1}(1-qw)/p$. Since $qw<1$ and
+$pw-1<t^{n-1}(1-qw)$, we have
+\begin{equation}\label{eq:compare}
+ y_i-y_j<\eta_k\quad\Longrightarrow\quad
+                     0\le S_j(k)-S_i(k)\le1 .
+\end{equation}
+Indeed $d_i-d_j<p\eta_k+qw\le1$ and
+$d_j-d_i\le(p+q)w<2$, since $(p+q)w_1<2$.
+This proves the assertion for $k=1$. For $k>1$, if $d_i=d_j$,
+then $y_{i+1}-y_{j+1}<\eta_k/t=\eta_{k-1}$. Otherwise $d_j=d_i+1$
+and
+\[
+ q(y_{j+1}-y_{i+1})\le pw-1<t^{k-1}(1-qw)=q\eta_{k-1}.
+\]
+Apply induction in the original order in the first case and in
+reverse order in the second.
+
+For the width used below one may take a simpler tolerance.
+Put $\tau_k=1/(4p^{k+1})$ and suppose $pw\le1+\tau_n$.
+Then $\tau_0+qw<1$ since $q\le p-1$. The same induction gives
+\eqref{eq:compare} under $y_i-y_j\le\tau_k$.
+Indeed $p\tau_k=\tau_{k-1}$, so $d_i-d_j\le\tau_{k-1}+qw<1$,
+while $d_j-d_i\le1+\tau_n+qw<2$. In the equal case the next
+difference is at most $\tau_{k-1}/q$, and in the other case the
+reversed difference is at most $\tau_n/q$.
+
+For a run in one arc, compare any two windows of equal length
+by ordering their initial remainders. Taking $k=1$ shows that subtracting the least error
+gives a binary word. The other comparisons give balance through
+length $n$. In particular the errors on a run at the critical
+width are balanced after this translation.
+
+Suppose $\beta^{-H}\le|\xi|\le\beta^H$ for an integer $H\ge1$.
+Start reading at time $H+h$, where $h$ is a fixed positive integer
+with $\beta^h(\beta-1)>1$. Consecutive orbit
+values now differ by more than one in absolute value and are
+monotone, so the integer lifts in the arc are distinct. The initial
+lift is bounded by $\beta^{2H+h}+2$, and all errors by $2(p+q)$.
+Choose an integer $a$ so that these bounds are at most $2^{aH}$
+for every integer $H\ge1$. Fix an integer $C'>1+h+Ca$, where $C$
+is given by Theorem~\ref{thm:errors}. If the orbit stayed in the arc
+through time $C'H$, the part beginning at $H+h$ would contain more
+than $CaH$ errors. This contradicts Theorem~\ref{thm:errors} whenever
+$w<w_{C'H-1}$. In particular we obtain an escape by time $C'H$
+even for $w=1/p+1/(4p^{C'H+2})$, by the formula for $w_k$.
+
+For fixed $\xi\ne0$ and sufficiently large $J$ we have
+$\beta^{-2J}\le|\xi\beta^J|\le\beta^{2J}$. Restart at time $J$
+with $H=2J$. Each interval $[J,BJ)$, $B=2+2C'$, contains an
+escape, uniformly in the arc. Starting at any sufficiently large
+$J_0$, the disjoint intervals with left endpoints $B^iJ_0$ give
+at least $\fl{\log_B(N/J_0)}$ escapes before $N$ for $N\ge J_0$.
+For large $N$ this is at least $(\log N)/(2\log B)$.
+\end{proof}
+
+It remains to prove Theorem~\ref{thm:errors}.
+
+\subsection{Matches and the choice of two block lengths}
+
+The recurrence gives $|g_i|\le2^{A(H+i)}$ for a fixed integer $A$,
+by induction with $2^A\ge p+1$. If two factors of the label word at
+$i<j$ agree for $k$ letters and $j+k\le L$, then
+\[
+             q^k(g_{j+k}-g_{i+k})=p^k(g_j-g_i).
+\]
+Coprimality and distinctness imply
+\begin{equation}\label{eq:match}
+                 2^k\le q^k\le|g_j-g_i|,\qquad k\le A(H+j)+1 .
+\end{equation}
+We extend the finite balanced word so that we may
+continue to decompose it even when a block crosses the end of the
+record. The estimate \eqref{eq:match} will always be used with
+$j+k\le L$.
+
+\subsubsection*{Extending the labels}
+For a factor of length $k>0$ and count $c$, impose the open constraint
+$(c-1)/k<a<(c+1)/k$. All the lower endpoints lie strictly below all
+the upper endpoints. Indeed, for two counts $c,d$ of lengths $k,l$
+we claim $(c-1)l<(d+1)k$. Equal lengths follow by balance.
+If $k<l$, split $d=d_1+d_2$ after $k$ letters. Then
+$c-1\le d_1$ and $(c-1)(l-k)<(d_2+1)k$ by induction on $k+l$.
+If $k>l$, split $c=c_1+c_2$ after $l$ letters and use
+$c_1\le d+1$ and $(c_2-1)l<(d+1)(k-l)$. This proves the claim.
+
+There are finitely many constraints, so choose such an $a$ in $(0,1)$.
+Writing $C_i$ for the count in the first $i$ letters, the discrepancies
+$C_i-ai$ have spread less than one. Their maximum $r$ satisfies
+$\fl{r+ai}=C_i$ up to $i=L$. Continue the floor differences indefinitely.
+Only the labels are extended. All comparisons involving integer states
+will be made inside the original record.
+
+For completeness, a mechanical word so obtained has at most $k+1$
+factors of length $k$. The vector of the first $k$ prefix sums of
+a factor is determined by the starting phase in $[0,1)$, with
+possible changes only at the $k$ points $-ja\bmod 1$, $1\le j\le k$.
+At a discontinuity the floor takes its value on the right.
+
+\subsubsection*{Inducing on blocks}
+At any stage a tail of the extended word is partitioned into copies
+of two fixed blocks of positive lengths $m,n$. Their labels $e_i$ are
+zero and one, respectively. The successive cuts $f_i$ satisfy
+$f_0<m+n$ and $f_{i+1}-f_i\in\{m,n\}$ according to the label.
+We use $f_i$ only for cut positions in the rest of this section.
+The labels carry real marks $r_i$ such that whenever $r_i\le r_j$,
+\[
+ \begin{array}{ll}
+ e_i=e_j &\text{and } r_{i+1}\le r_{j+1},\quad\text{or}\\
+ e_i=0,\ e_j=1 &\text{and } r_{i+1}\ge r_{j+1}.
+ \end{array}
+\]
+Initially the blocks are letters and $r_i$ is the fractional part
+of $r+ai$. The rule implies balance. By induction on the length,
+the count at $j$ minus the count at $i$ is zero or one. When
+the first labels differ the successor comparison is reversed.
+
+The labels cannot contain both $00$ and $11$. Interchange the
+labels and negate the marks if necessary to make ones isolated.
+Discard the first zero if the sequence begins with zero. Parse
+what remains into $0$ and $10$, retaining the marks at their starts.
+This changes $(m,n)$ to $(m,m+n)$ and adds at most $m$ to the
+initial offset, as required. Equal block types preserve order by
+iteration. For unlike types, the retained singleton zero has a zero
+predecessor. Every successor of a one has mark at most that of
+every successor of a zero. Thus the zero in $10$ has mark at most
+that of the singleton zero. Advancing both zeros proves the reversed
+comparison. This verifies the rule at the new cuts.
+
+\begin{lemma}[Separated lengths]\label{lem:scales}
+If there are records with unbounded $L/H$, then for every integer
+$R\ge1$ one can choose a record and a decomposition as above with
+\begin{gather}
+ H\le m,\quad R<m<n\le2m,\qquad (3+2R)m\le L, \label{eq:room}\\
+ |am-bn|>R\quad(a,b\in\Z_{\ge0},\ 0<a+b\le R). \label{eq:apart}
+\end{gather}
+\end{lemma}
+\begin{proof}
+After each step put the shorter length first. Each step increases the longer length
+by at least one and at most doubles it. Stop just after it first exceeds
+$(R+1)H$, so $H\le n=O_R(H)$. We show that as long as $L/n$ is
+sufficiently large, one can pass to lengths $m_1,n_1$ with
+$n\le m_1<n_1\le2m_1$ and $n_1\ll_A n$.
+
+Call a block of length $n$ long. At a cut $x\le dn$, with $d\ge2$,
+let $s$ be the least positive integer for which
+\[
+                (s-1)m>A(H+x+m)+1 .
+\]
+If the next $s$ blocks were short, the two factors at $x$ and $x+m$
+would agree for $(s-1)m$ letters. By minimality of $s$,
+\[
+ x+sm\le x+A(H+x+m)+1+2m\le (d+A(d+2)+3)n .
+\]
+Thus, provided the record extends this far, \eqref{eq:match} forces
+a long block among the next $s$ blocks. This use of the match
+estimate involves only states in the original record.
+
+Apply the estimate first at $f_0<2n$, then at the cut immediately
+following the first long block. The latter cut is still $O_A(n)$
+from the start. Hence, if $L\ge C_A n$ for a sufficiently large
+constant $C_A$, some initial segment of $k$ labels contains two
+ones and satisfies $km\ll_A n$. It is important here to count the
+original letters. The number $k$ itself need not be bounded.
+
+Balance now implies that \emph{every} $k$ successive labels of the
+extended word contain a one. While the ones are isolated, parse into
+$0$ and $10$ without interchanging the labels. A run of $s$ singleton
+zeros has a zero predecessor, and accordingly came from at least
+$s+1$ consecutive zeros. Each such parsing therefore decreases the
+maximum length of a zero run. After at most $k$ parsings the labels
+must contain $11$ and hence cannot contain $00$. At this stage the
+lengths are $m,n'=n+jm$ with $0\le j\le k$. Interchanging the two
+labels and parsing once gives
+\[
+             m_1=n',\qquad n_1=n'+m\le2n'\ll_A n,
+\]
+as asserted. We call this operation a switch.
+
+After the first switch both lengths exceed $R$. Each subsequent
+step increases by one the range of sums $a+b$ for which separation
+has been established, starting with the empty range. Indeed, for
+$(m,m+n)$ and $a>b>0$ use $|(a-b)m-bn|$ and the previous range.
+For $a\le b$ with $b>0$, or $b=0$, the bound follows directly
+from $m,n>R$. Interchanging lengths preserves separation.
+Perform $R$ further switches. At their end $n\le2m$
+and $n=O_{A,R}(H)$. Indeed the initial longer length is at most $2(R+1)H$,
+and the factor by which a switch increases it is bounded in terms
+of $A$ alone. We may therefore choose $L/H$ in advance so that the
+inequality $L\ge C_A n$ holds at every switch and
+\eqref{eq:room} holds at the end.
+\end{proof}
+
+\subsection{The limiting word and the two block equations}
+
+Suppose that $L/H$ is unbounded. Along decompositions with $R\to\infty$
+choose a subsequence on which each finite prefix of the labels
+eventually stabilizes. Denote the limiting word by $u$. It is balanced.
+It is also aperiodic. Indeed, a match at fixed $i<j$ for $k$ labels
+in the limit occurs in every sufficiently late decomposition. It gives
+a match of at least $km$ original letters with second start at most
+$(3+2j)m$. For $R\ge j+k$ it fits inside the record. By
+\eqref{eq:match} and $H\le m$ this bounds $k$ in terms of $A,j$.
+An eventual period would give arbitrarily long matches at two fixed
+starts. In particular both letters occur in $u$.
+
+Choose one fixed occurrence of each letter in $u$. In each sufficiently
+late record put $G_i=g_{f_i}$ for $f_i\le L$ and
+\[
+       P=p^m,\quad Q=q^m,\quad S=p^n,\quad T=q^n.
+\]
+Telescoping over a block gives
+\[
+ PG_i-QG_{i+1}=a_0\quad\text{or}\quad SG_i-TG_{i+1}=a_1
+\]
+according as the block is short or long. The constants depend only
+on the two error words in this record. We seek an affine change
+$W_i=\Delta G_i+c$ for which $W_i-t^l W_{i+1}$ is independent of
+the block length $l$. Equating the two possible values gives
+\[
+         \Delta(Sa_0-Pa_1)+(PT-QS)c=0 .
+\]
+Since $m<n$, we may take $\Delta=PT-QS\ne0$ and $c=Pa_1-Sa_0$.
+With
+\[
+        U=(P-Q)a_1-(S-T)a_0,\qquad V=W_0
+\]
+the two equations become
+\begin{equation}\label{eq:cut}
+                 W_i=U+t^l W_{i+1}\qquad(l=m\text{ or }n).
+\end{equation}
+In particular $W_0\ne W_1$ by distinctness of the integer states.
+The two chosen occurrences lie within a fixed number of cuts, so
+for a fixed integer $B\ge1$ independent of the number of later cuts,
+\begin{equation}\label{eq:UV}
+                    p\le2^B,\qquad |U|,|V|\le2^{Bm}.
+\end{equation}
+Indeed, at either of the two fixed indices and its successor we have
+$f_i\le(3+2i)m$ and $H\le m$. Thus $G_i=2^{O(m)}$ in absolute
+value, and the same bound holds for $a_0,a_1,U,V$.
+If $U=0$, iterating \eqref{eq:cut} through $R>B$ blocks makes $V$
+divisible by $q^{Rm}$, so $V=0$ and then $W_1=0$, a contradiction.
+
+Let $C_i=\sum_{j<i}u_j$, $P_i=(i-C_i,C_i)$ and
+$F_K(X,Y)=\sum_{i<K}X^{i-C_i}Y^{C_i}$. For each fixed $K$, sufficiently
+late records agree with the first $K$ labels. Telescoping \eqref{eq:cut}
+gives
+\begin{equation}\label{eq:approx}
+                   U F_K(t^m,t^n)\equiv V\pmod{q^{Km}} .
+\end{equation}
+Indeed the omitted term is $t^{f_K-f_0}W_K$, with $f_K-f_0\ge Km$.
+We take congruences in $\Z[1/p]$, where $p$ is a unit modulo every
+power of $q$. In particular we have made no division by $U$.
+
+\subsection{A coefficient that cannot cancel}
+
+We shall substitute $F_K$ for the third variable of an auxiliary
+polynomial. Linear algebra will remove all terms of small bidegree.
+We also need an upper bound for the degree of \emph{some} surviving
+term, independent of $K$. For this we choose a vertex of the path
+$P_i$ well beyond the first few steps and expose it by a linear
+functional.
+
+By the finite slope argument above
+and compactness of $[0,1]$, there is an $\alpha$ for which
+$\delta_i=C_i-i\alpha$ have spread at most one. If $k\alpha$ were
+integral for some $k>0$, all $\delta_{i+k}-\delta_i$ would be integers
+of one weak sign by balance. On each residue class modulo $k$ the
+bounded deviations would then eventually be constant. Sliding the
+resulting constant length-$k$ counts by one position gives eventual
+periodicity. Thus $\alpha$ is irrational.
+
+The spread is exactly one. Otherwise, if it were $w<1$, choose
+$k>0$ with $|k\alpha-b|<1-w$ for some integer $b$ by Dirichlet
+approximation. Every $k$-block count would equal $b$, again impossible.
+Each finite set of discrepancies has spread strictly below one by
+irrationality. Given $D\ge1$, take a later discrepancy beyond an
+extreme of the first $2D+1$ values. Choose a nonzero integer $z$ of
+suitable sign and large magnitude so that $i+z\delta_i$ there is
+smaller than all values for $i\le2D$. This weight tends to infinity
+with $i$. As a function of a pair $(x,y)$ it is
+\[
+                   x+y+z\big(y-\alpha(x+y)\big).
+\]
+It is injective on integer pairs by irrationality. Its minimum on
+the $P_i$ is attained uniquely at some $P_h$ with $h>2D$.
+
+We first choose the degree bound $D$ for the auxiliary polynomial.
+The side $L_0$ of the square to be eliminated must dominate the
+cost of clearing denominators, while the number of available
+coefficients must exceed $L_0^2$. Take $A_0=4B+1$, $D=A_0^2+1$, $L_0=A_0D$, and choose $h$ as above.
+Put $H_0=2D+Dh$ and choose
+$K>L_0+h+BD+2H_0+2$. There are $D^3>L_0^2$ monomials
+$X^iY^jZ^k$ with $0\le i,j,k<D$. By homogeneous linear algebra
+over $\Q$ and clearing denominators, some nonzero integral combination
+$P_*$ of them makes
+\[
+                    F(X,Y)=P_*(X,Y,F_K(X,Y))
+\]
+have zero coefficient at every pair in $[0,L_0)^2$.
+
+Nevertheless $F$ has a nonzero coefficient of total degree at most
+$H_0$. In each substituted monomial the unique term of least weight
+has exponent pair $(i,j)+kP_h$. These pairs are distinct. Their total
+degrees $i+j+kh$ determine $k$ since $h>2D$, and subtracting $kP_h$
+then recovers $i,j$. Thus among all terms arising from the nonzero
+monomials of $P_*$ there is a unique term of least weight. Its
+coefficient survives.
+
+\subsection{The two divisibility estimates}
+
+Choose $R$ so large that it exceeds twice the largest total degree
+in $F$ and that $2^R$ exceeds both the sum of the absolute coefficients
+of $P_*$ and every absolute coefficient of $F$. Choose a sufficiently
+late record satisfying \eqref{eq:room}--\eqref{eq:apart} at this
+resolution and matching the first $K$ letters. Consider the integer
+\[
+                    I=p^{3Dm}U^D P_*(t^m,t^n,V/U).
+\]
+The factor $p^{3Dm}$ clears the denominators since $n\le2m$.
+By \eqref{eq:UV}, $t<1$ and $m>R$,
+\[
+                  |I|<2^{(4BD+1)m}\le q^{L_0m}.
+\]
+On expanding the powers of $U$ and $V$, \eqref{eq:approx} gives
+\[
+                I\equiv p^{3Dm}U^D F(t^m,t^n)\pmod{q^{Km}}.
+\]
+Every surviving pair has at least one coordinate at least $L_0$.
+Since $K>L_0$, we obtain $q^{L_0m}\mid I$ in $\Z[1/p]$ and hence
+in $\Z$ by coprimality. The size bound forces $I=0$.
+
+We have used only the first $L_0m$ powers of $q$ in the congruence.
+The remaining precision will contradict the existence of the
+surviving term of degree at most $H_0$.
+
+Take the smallest exponent $e=am+bn$ among nonzero terms of
+$F(t^m,t^n)$ before collection. We know $e\le2H_0m$. By
+\eqref{eq:apart} any other such exponent is at least $e+R$.
+For coordinate differences of the same sign this also follows
+immediately from $m,n>R$. In particular the coefficient $c$ at
+$e$ is a single nonzero integer with $|c|<2^R$.
+
+For a composite $q$ we use the following cancellation rule. If
+$0<|x|<2^J$ and $q^{J+M}\mid xy$, then $q^M\mid y$. For each
+prime $\ell\mid q$ one has $v_\ell(x)<J\le Jv_\ell(q)$, which proves
+the assertion prime by prime. The rule also holds in $\Z[1/p]$
+for $y$, by clearing powers of $p$. Apply it with $x=U^D$ and
+$J=BDm+1$. Since $Km\ge J+e+R$, the higher precision implies
+$F(t^m,t^n)\equiv0\bmod q^{e+R}$. Removing the terms above $e$
+leaves $q^R\mid c$, contrary to $0<|c|<2^R$. This proves Theorem~\ref{thm:errors}.
+\hfill$\square$
+
+\section{Counting factors in a periodic family of arcs}\label{sec:geometry}
+
+Enlarge the arcs, if necessary, to a common width $w$. Choose left
+endpoints $s_a\in[0,1)$ and take $y_j\in[s_a,s_a+1)$ at phase
+$a=j\bmod D$. Then $0\le y_j<2$. A length-$k$ occurrence is
+\emph{good} when all $k+1$ associated points lie in their prescribed
+arcs. Write $G_a(k)$ for the number of distinct good words beginning
+in phase $a$. We use the thresholds $w_k$ from Section~\ref{sec:finite}.
+
+\begin{lemma}\label{lem:good}
+If $2\le n\le L$ and $w<w_{n-1}$, then $G_a(n)\le n+1$ for every
+phase. If at most $E$ of the $L+1$ points miss their targets, then
+\[
+                         P_W(n)\le(D+E)(n+1).
+\]
+\end{lemma}
+\begin{proof}
+For a good occurrence beginning at $i$ assign the integer
+\[
+                        R_i=\sum_{k=1}^n S_i(k).
+\]
+If $i,j$ have the same phase and $y_i\le y_j$, corresponding
+remainders in their windows differ by at most $w$. Thus
+\eqref{eq:compare} gives $S_j(k)-S_i(k)\in\{0,1\}$ for every $k$.
+Consequently $0\le R_j-R_i\le n$. Equality of ranks forces equality
+of all prefix sums, hence of the words by consecutive differences.
+The ranks in each phase occupy an interval of at most $n+1$
+integers. A missed point belongs to at most $n+1$ windows, including
+the one in which it is the final point. Summing proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:uniform} assuming Theorem~\ref{thm:complexity}]
+Set $H=4\log(4p)/\eps$ and $n=\ceil{\log X/H}$. For large $X$,
+\[
+ X^{-\eps}\le(4p)^{-4(n-1)}
+          \le\frac1{4p^{n+2}}<w_{n-1}-1/p .
+\]
+With $M=2$, Theorem~\ref{thm:complexity} gives a threshold $K$ such
+that $n\ge K$ and $L\ge Kn$ imply $P_W(n)>2(D+E)n$ under the stated
+bounds on the lifts and multiplier. Otherwise taking a counterexample
+for each $K$ contradicts the theorem. Here $|\log|\xi||\le Hn$.
+Choose $C=2K/H$. Then $L=\ceil{C\log X}\ge Kn$ for large $X$,
+so Lemma~\ref{lem:good} forces more than $E$ misses.
+\end{proof}
+
+\section{A bounded list of words}\label{sec:compression}
+
+The complexity hypothesis will be used at just one length $n$.
+We need a list of words chosen before specifying how far into the
+original word we intend to read.
+For minimal subshifts with $\liminf P(n)/n<\infty$, Espinoza
+\cite[Theorem~2]{Esp} gives an $S$-adic presentation in which the
+level words have comparable lengths and boundedly many distinct
+primitive roots at each level. Here we work with a single finite
+word, without a recurrence hypothesis or a choice of compatible levels.
+
+\begin{lemma}[Compression]\label{lem:compress}
+Let $W$ be a finite word on a fixed finite alphabet, $n\ge2$ and
+$P_W(n)\le Cn$. There is a list of $O_C(1)$ nonempty words of length
+$O_C(n)$ with the following property. For every integer $B\ge1$ such
+that $|W|\ge(B+1)n$, some prefix $V$ of $W$ has length
+\[
+                        Bn\le |V|\le Bn+O_C(n)
+\]
+and is a concatenation of $O_C(B+1)$ positive powers of words in the
+list. Constants may also depend on the alphabet.
+\end{lemma}
+
+\begin{proof}
+We may suppose $|W|\ge2n$. Telescoping yields an integer
+$\ceil{n/2}\le k<n$ with $P_W(k+1)-P_W(k)\le3C$. Form the directed
+graph whose vertices are the length-$k$ factors and whose edges are
+the length-$(k+1)$ factors, directed from prefix to suffix. Reading
+$W$ traces a walk using every edge. At most $n-k$ starting positions
+of $k$-factors lack a right extension to length $n$, so the number
+of vertices is at most $Cn+n-k$.
+
+Mark the first and last vertices and every vertex of outdegree at
+least two. Only the final vertex can have outdegree zero. Summing
+outdegree minus one over all vertices shows that the number $R$ of
+marks is at most $3C+3$. From each mark follow each outgoing edge
+until the next mark. The interior vertices have outdegree one and
+cannot repeat, since the original walk reaches a mark again. Contract
+each of these paths to a single edge, called an arc of the graph.
+Label it by the first letters of the vertices along the path,
+excluding its final vertex. Its length is the number of letters
+read. There are $O_C(1)$ arcs, each of length $O_C(n)$.
+
+\smallskip\noindent\emph{Short returns.}
+For each mark $A$ admitting a return of length $0<d\le k/2$,
+choose one such return. Include in the list the primitive root of
+its word, along with all the arc words. To see why one choice suffices,
+let $U,H$ be the words read on two such returns, of lengths $d,e$.
+Both are prefixes of $A$, and the overlaps give periods $d,e$ of $A$.
+Since $d+e\le k$, its prefix of length $d+e$ equals both $UH$ and $HU$.
+Commuting nonempty words are powers of the same primitive word.
+Indeed, cancel the shorter prefix from the longer word and repeat
+with the shorter word and the remainder. The primitive root is
+unique, since the shortest positive shift fixing the infinite
+repetition divides every period by division with remainder.
+
+Stop at the first mark at or beyond $Bn$. Such a mark exists since
+$|W|-k\ge Bn$, and the overshoot is at most one arc length. Divide
+the positions before the stop into consecutive windows of
+$\lfloor k/2\rfloor+1$ positions. From the current mark jump to its
+last occurrence within the same window before the stop, then traverse
+one arc. A nonempty jump reads a power of the chosen root. Each
+mark is processed at most once per window, as the arc takes us
+strictly past that occurrence. There are $O_C(B+1)$ windows, which
+proves the assertion.
+\end{proof}
+
+For an infinite word of complexity $P$, use the following scale.
+If $P(3s)\le Cs$, telescope over $2s\le k<3s$ to obtain a difference
+at most $C$. Mark the branching vertices and the vertices at $0,s^2$.
+There are at most $C+2$ marks, since every vertex has a successor.
+Until $s^2$ each arc has length at most $Cs+1$. For $1\le B\le s$
+the same procedure reaches a mark in $[Bs,(B+C+1)s]$.
+One may keep the chosen return $U$ itself in the list, since
+$UH=HU$ gives $(1-t^{|U|})[H]_t=(1-t^{|H|})[U]_t$.
+
+There is a useful algebraic consequence. If the list is $U_1,\ldots,U_r$,
+put
+\begin{equation}\label{eq:den}
+                     D_n=\prod_{i=1}^r(1-t^{|U_i|}).
+\end{equation}
+For concatenation and positive powers one has
+\[
+ [UW]_t=[U]_t+t^{|U|}[W]_t,\qquad
+ [U^a]_t=[U]_t\,\frac{1-t^{a|U|}}{1-t^{|U|}}.
+\]
+It follows that $D_n[V]_t$ is a linear combination of the $[U_i]_t$
+whose coefficients are sums of $O_{B,C}(1)$ signed powers of $t$
+with nonnegative exponents $O_{B,C}(n)$. Each piece contributes one
+summand with a single geometric denominator. Thus one copy of each
+factor in \eqref{eq:den} suffices even if a word is used many times.
+For every prime $\ell\mid q$,
+\begin{equation}\label{eq:Dsize}
+                 |D_n|_\ell=1,\qquad (1-t)^r\le D_n\le1 .
+\end{equation}
+
+\section{Small linear forms at one place}\label{sec:sparse}
+
+Let $S$ consist of the real place and the primes dividing $pq$.
+Use $|\ell|_\ell=\ell^{-1}$ and the ordinary modulus at infinity.
+A rational $S$-integer has denominator divisible only by primes in $S$.
+Write $\mathcal H(a/b)=\max(|a|,|b|)$ in lowest terms.
+The identity $\prod_{s\in S}|t|_s=1$ lets us use shifts by powers
+of $t$ without increasing a product of coordinate norms.
+
+We use the following form of Schlickewei's Subspace Theorem
+\cite[Theorem~1.1]{Evertse}. For each $s\in S$ let
+$L_{1,s},\ldots,L_{m,s}$ be $m\ge2$ linearly independent linear forms
+in $m$ variables with rational coefficients. For any $\delta>0$ the primitive
+integer vectors satisfying
+\begin{equation}\label{eq:ST}
+       \prod_{s\in S}\prod_{i=1}^m |L_{i,s}(\mathbf x)|_s
+                \le \|\mathbf x\|_\infty^{-\delta}
+\end{equation}
+lie in a finite union of proper rational linear subspaces.
+Here $\|\cdot\|_\infty$ denotes the maximum norm. Fix a prime
+$\ell\mid q$. For the application of \eqref{eq:ST} we require a
+saving which is independent of the number of terms in an
+approximation. The next lemma gives this uniformity.
+
+\begin{lemma}[Separation of two evaluations]\label{lem:sep}
+Let $n$ range over an unbounded set of positive integers. Fix $d\ge1$
+and $C>0$, and let $b_{1,n},\ldots,b_{d,n}$ be rational $S$-integers
+of height at most $e^{Cn}$. The following is impossible. For every
+integer $A\ge1$ and all sufficiently large $n$ in the set, there is
+an expression
+\begin{equation}\label{eq:Y}
+ Y_{A,n}=\sum_{i=1}^d b_{i,n}\sum_j c_{ij} t^{e_{ij}(n)}
+ \quad\text{with}\quad
+ |Y_{A,n}|_\ell\le e^{-An},\qquad
+ |Y_{A,n}|\ge e^{-Cn}.
+\end{equation}
+For fixed $A$ the number of terms is bounded, the coefficients range
+over a finite subset of $\Q$, and the exponents are nonnegative
+integers $O_A(n)$. These three bounds may depend on $A$. The list
+of rational coordinates and the constant $C$ are independent of $A$.
+\end{lemma}
+
+\begin{proof}
+Write $\lambda=-\log|t|_\ell$ and $\mu=-\log t$. We first
+reduce to sums with integer exponents of either sign and bounds
+\[
+             |Y|_\ell\le C_B |t|_\ell^{Bn},\qquad |Y|\ge\delta_B>0
+\]
+for every fixed positive integer $B$. Indeed choose an integer $a$ with
+$a\mu>C$, request $A\ge(B+a)\lambda$ and multiply by $t^{-an}$.
+We prove impossibility under these latter bounds.
+
+\emph{Choosing the coordinates.}
+Fix a free ultrafilter on the scales. Call its members large and
+identify two rational sequences if they agree on a large set.
+The resulting ring is a field, since a nonzero class can be inverted
+where its representative is nonzero. Let $\mathcal R$ be the
+$\Q$-algebra generated by $t^{e(n)}$ for all integral $e(n)=O(n)$.
+Its elements are finite sums of such powers with rational coefficients.
+
+Select a basis $b_1,\ldots,b_r$ from the coordinates over
+$\operatorname{Frac}(\mathcal R)$, renumbering if necessary.
+Here $r>0$ by the real lower bound. Choose $0\ne D\in\mathcal R$
+clearing the denominators of all the coordinates in this basis.
+A power $(pq)^{O(n)}$ and a fixed integer clear the denominators
+of the terms of $D_n$, so $\mathcal H(D_n)\le e^{hn}$ on a large
+set for some $h\ge0$. These choices precede the choice of $B$.
+
+Put $M=(C+h+1)/\mu$ and choose $B$ with
+$\lambda(B-M)>2rC+h+C+2$. Choose a sum at each sufficiently large
+scale. One coefficient list occurs on a large set, since there
+are only finitely many possibilities. Upon multiplication by $D$ and expansion
+in our basis, only finitely many exponent sequences occur. Take
+the group generated by these sequences and $n$, modulo sequences
+constant on a large set. It is torsion-free, since a nonzero
+integral multiple can be constant only if the sequence is constant.
+Lift a basis to sequences and write $L_z(n)$ for their integral
+combination with coefficients $z\in\Z^s$. We have $s\ge1$ and
+$L_z(n)=O_z(n)$. Absorbing constant shifts into coefficients gives
+\[
+             D_nY=\sum_{i=1}^r\sum_z c_{iz}t^{L_z(n)}b_i(n)
+\]
+with fixed finite support. For distinct indices the absolute gap
+between exponents tends to infinity along the ultrafilter. A bounded
+gap on a large set would take a fixed value on a large subset.
+In any fixed finite set of indices the exponents thus have a strict
+order on a large set. In particular the corresponding powers are
+linearly independent over $\Q$ in the sequence field, by dividing
+a putative relation by its least power and taking the real limit.
+
+\emph{The least exponent.}
+Let $u$ give the least exponent on the support and fix $i_*$ with
+$c_{i_*u}\ne0$. Since $D_n\ne0$ on a large set,
+\[
+        \delta_B e^{-hn}\le |D_nY|
+                \ll_B e^{Cn-\mu L_u(n)} .
+\]
+Hence $L_u(n)\le Mn$ there, after discarding finitely many scales.
+For $Z=t^{-L_u(n)}D_nY$ the height bounds now give
+\[
+ \left|\frac{Z}{b_{i_*}(n)}\right|_\ell
+ \le C_B e^{(h+C+\lambda M-\lambda B)n}
+ \le e^{-(2rC+1)n}.
+\]
+
+\emph{Translating the form.}
+Choose integer cubes $U\subset W$ in $\Z^s$ with $2\le|W|\le2|U|$
+and $U+z-u\subset W$ for all supported $z$. A sufficiently large
+cube and its enlargement by a fixed margin suffice. Use the
+$m=r|W|$ coordinates $X_{i,j}=t^{L_j(n)}b_i(n)$ for $j\in W$.
+Take coordinate forms everywhere except at $\ell$, where for
+each $j\in U$ we replace the form on $X_{i_*,j}$ by
+\[
+                   \sum_{i,z} c_{iz} X_{i,j+z-u}.
+\]
+Its value is $t^{L_j(n)}Z$. Ordering by $L_j(n)$ makes the changed
+minor upper triangular with diagonal $c_{i_*u}$. The forms are
+fixed and independent. Each unaltered coordinate contributes at most
+$e^{Cn}$ to the product over $S$ by the product formula for $t$.
+The replacements multiply this product by at most
+$e^{-(2rC+1)n|U|}$. The result is at most $e^{-n}$.
+
+Scale $X$ to a primitive integral vector by clearing denominators
+and dividing by the common divisor. The first operation uses only
+primes in $S$ and preserves the product. The second cannot increase
+it, since $\prod_{s\in S}|g|_s\ge1$ for every positive integer $g$.
+The resulting maximum norm is at most $e^{Kn}$ for some $K>0$,
+by the individual height bounds and the fixed number of coordinates.
+By \eqref{eq:ST} with $\delta=1/K$, one proper rational subspace
+contains the vectors on a large set. Undoing the scaling and grouping
+a nonzero linear relation by $i$ gives a relation among the $b_i$
+over $\mathcal R$. At least one coefficient is nonzero by the gap
+argument, contrary to the choice of the basis.
+\end{proof}
+
+\begin{remark}
+The coefficients $c_{ij}$ may also lie in a fixed number field
+with fixed embeddings into $\overline{\Q}_\ell$ and $\C$.
+Keep the basis and $D$ over the rational power algebra. Expand
+each original coefficient in a rational basis of the number field
+before clearing denominators and recombine afterwards. The local
+bounds change only by constant factors. The forms now have algebraic
+coefficients, but their arguments remain rational. The algebraic
+coefficient version of \eqref{eq:ST} \cite[Theorem~1.1]{Evertse}
+again gives a rational relation, to which the same gap argument applies.
+\end{remark}
+
+\section{The complexity lower bound}\label{sec:lower}
+
+\begin{proof}[Proof of Theorem~\ref{thm:complexity}]
+For each positive integer $C$ we prove that some $K$ gives
+$P_W(n)>Cn$ whenever $n\ge K$, $L\ge Kn$ and the stated bounds
+on the multiplier and remainders hold. This implies the theorem.
+If the assertion fails, for each $j\ge1$ choose a record with
+$n\ge3j$, $L_n\ge3jn$ and $P_{W_n}(n)\le Cn$.
+Pass to a subsequence with increasing $n$.
+The errors belong to a fixed alphabet since $|d_j|\le(p+q)M$.
+Continue each record by zeros. At most $n$ additional length-$n$
+factors arise, counting the constant factor. With $s=\fl{n/3}$
+we have $3s\le n\le5s$ for $n\ge3$. Thus the continued word has
+at most $5(C+1)s$ factors of length $3s$, by right extension.
+
+Use the infinite-word construction of Section~\ref{sec:compression}
+at scale $s$, passing to a subsequence to fix the list size $r$
+and make $s$ strictly increasing. The rational coordinates
+$pg_0,[U_1]_t,\ldots,[U_r]_t$ are $S$-integers of height $e^{O(s)}$,
+since $|g_0|\le e^{5Hs}+M$ and the word denominators divide powers
+of $p$ of order $O(s)$.
+
+Fix a positive integer $a$ with $t^a\le e^{-5H}$. For each fixed $B\ge1$
+take the prefix $V$ at precision $B+a$. Eventually $B+a\le s$
+and $h=|V|$ satisfies $(B+a)s\le h\le(B+a+O_C(1))s\le L_n$.
+Thus no added digit occurs in $V$. With $D_s$ as in \eqref{eq:den},
+put $Y=t^{-as}D_s(pg_0+[V]_t)$. By \eqref{eq:telescope},
+\[
+ |Y|_\ell\le |t|_\ell^{Bs},\qquad
+ |Y|\ge p(1-t)^r(1-Mt^{Bs})\ge\tfrac12p(1-t)^r
+\]
+for all sufficiently large scales. The word identities of
+Section~\ref{sec:compression} express $Y$ in the signed-exponent
+form excluded in the proof of Lemma~\ref{lem:sep}.
+\end{proof}
+
+The argument never includes $\xi$ or any remainder as a coordinate
+of a vector in the Subspace Theorem. Only the rational number on
+the left of \eqref{eq:telescope} enters the forms. This is why the
+same conclusion holds for varying, possibly transcendental, starts.
+
+\section{Multipliers admitting low entropy lifts}\label{sec:metric}
+
+We now allow any integers $p>q\ge1$ and write $\beta=p/q$.
+For a real multiplier $\xi$ consider all choices of integers $g_j$
+for which $y_j=\xi\beta^j-g_j$ remains bounded. The resulting word
+$W=(qg_{j+1}-pg_j)_{j\ge0}$ has a finite alphabet by \eqref{eq:lift}.
+Put
+\[
+ h(W)=\inf_{k\ge1}\frac{\log P_W(k)}{k}.
+\]
+The infimum equals the limit by subadditivity. The next estimate
+allows the lifting rule and the bound on the remainders to depend
+on the multiplier.
+
+\begin{theorem}\label{thm:dimension}
+Let $E_h$ be the set of $\xi\in\R$ for which at least one such
+word satisfies $h(W)\le h$. For every $h\ge0$,
+\[
+               \dim_{\rm H} E_h\le\min\{1,h/\log\beta\}.
+\]
+In particular $\dim_{\rm H} E_0=0$.
+\end{theorem}
+
+\begin{proof}
+Fix $s>h/\log\beta$. For each admissible word choose $k\ge1$ such
+that its set $\mathcal D$ of length-$k$ factors has cardinality
+$P<\beta^{sk}$. There are countably many possible tuples
+$(k,\mathcal D,g_0,M)$, where $M$ is a positive integer bounding
+all $|y_j|$. Fix one such tuple.
+
+A prefix of length $mk$ is a concatenation of $m$ members of
+$\mathcal D$. Together with $g_0$ it determines $g_{mk}$ by
+\eqref{eq:lift}. Hence the corresponding multipliers are covered
+by at most $P^m$ intervals
+\[
+           \beta^{-mk}[g_{mk}-M,g_{mk}+M].
+\]
+Their diameters tend to zero and the sum of the $s$-powers of
+these diameters is at most $(2M)^s(P\beta^{-sk})^m$, which also
+tends to zero. Countable subadditivity gives
+$\mathcal H^s(E_h)=0$. Let $s$ decrease to $h/\log\beta$ and
+use $E_h\subset\R$.
+\end{proof}
+
+Thus for almost every multiplier every bounded-remainder lift
+has entropy at least $\log\beta$, by taking a countable union
+over rational $h<\log\beta$. Theorem~\ref{thm:complexity} applies
+also to individual nonzero multipliers in the exceptional set when
+$p,q$ satisfy the hypotheses of Section~1.
+
+\subsection*{Formalization}
+The \href{https://github.com/akim330/rational-powers-and-expansions/blob/v2026.12.14/Research/critical-arcs/README.md}{\underline{statement guide}} matches the results below to their Lean declarations.
+The \href{https://raw.githubusercontent.com/akim330/rational-powers-and-expansions/v2026.12.14/docs/2026-12-14/critical-arcs.zip}{\underline{proof archive}} includes the sources and instructions for checking the proofs.
+
+The Lean supplement proves Theorems~\ref{thm:flp}, \ref{thm:uniform},
+\ref{thm:complexity}, \ref{thm:errors} and~\ref{thm:dimension}, as well as
+Corollary~\ref{cor:log}. For Theorem~\ref{thm:complexity} the formalization
+adapts R.~Stephan's Lean proof of the number-field Subspace Theorem,
+specializing to $\Q$ with the saving at a finite place.
+For Theorem~\ref{thm:uniform} it ranks the good windows
+separately in each phase by the sum of their prefix counts.
+The supplement lists the corresponding declarations. The width
+$1/p+1/(4p^{n+2})$ suffices for the formal proof. The sharper
+threshold $w_{n-1}$ and the algebraic coefficient remark in
+Section~\ref{sec:sparse} are additional observations.
+
+\subsection*{Use of artificial intelligence}
+GPT-6.3 Astra was used extensively in developing the mathematical
+arguments, formalizing the proofs in Lean, and preparing the manuscript.
+
+\begin{thebibliography}{99}
+\bibitem{AB} B.~Adamczewski and Y.~Bugeaud,
+\href{https://doi.org/10.4007/annals.2007.165.547}{On the complexity of algebraic numbers I. Expansions in integer bases},
+\emph{Ann. of Math.} (2) \textbf{165} (2007), 547--565.
+\bibitem{Bugeaud} Y.~Bugeaud,
+\href{https://www.impan.pl/shop/en/publication/transaction/download/product/82509}{Linear mod one transformations and the distribution of fractional parts $\{\xi(p/q)^n\}$},
+\emph{Acta Arith.} \textbf{114} (2004), 301--311.
+
+\bibitem{CYZ} Z.~Chen, Z.~Ye and W.~Zheng,
+Distribution modulo one of linear recurrent sequences,
+\href{https://arxiv.org/abs/2604.14036}{arXiv:2604.14036} (2026).
+
+\bibitem{Dub09} A.~Dubickas,
+\href{https://www.impan.pl/shop/publication/transaction/download/product/82938}{Powers of a rational number modulo 1 cannot lie in a small interval},
+\emph{Acta Arith.} \textbf{137} (2009), 233--239.
+
+\bibitem{Dub19} A.~Dubickas,
+\href{https://doi.org/10.1016/j.disc.2019.03.018}{Fractional parts of powers of large rational numbers},
+\emph{Discrete Math.} \textbf{342} (2019), 1949--1955.
+
+\bibitem{Esp} B.~Espinoza,
+The structure of low complexity subshifts,
+\href{https://arxiv.org/abs/2305.03096}{arXiv:2305.03096} (2023).
+
+\bibitem{Evertse} J.-H.~Evertse,
+\href{https://pub.math.leidenuniv.nl/~evertsejh/dio2011-padicsubspace.pdf}{The $p$-adic Subspace Theorem},
+lecture notes, Leiden University, 2011.
+
+\bibitem{FLP} L.~Flatto, J.~C.~Lagarias and A.~D.~Pollington,
+\href{https://doi.org/10.4064/aa-70-2-125-147}{On the range of fractional parts $\{\xi(p/q)^n\}$},
+\emph{Acta Arith.} \textbf{70} (1995), 125--147.
+
+\bibitem{QR} \emph{Factor complexity in finite records of rational powers
+and greedy expansions}, companion preprint, 2026.
+
+\bibitem{Mahler} K.~Mahler,
+An unsolved problem on the powers of $3/2$,
+\emph{J. Austral. Math. Soc.} \textbf{8} (1968), 313--321.
+
+\bibitem{Stephan} R.~Stephan,
+\href{https://www.researchgate.net/publication/411967777_Confinement_certificates_for_powers_of_rational_numbers_modulo_one}{Confinement certificates for powers of rational numbers modulo one},
+preprint, 2026.
+
+\bibitem{Schemas} R.~Stephan,
+\href{https://github.com/rwst/Confinement-Certificates/blob/main/paper2.pdf}{Confinement schemas and the reach of block certificates for powers of rational numbers modulo one},
+preprint, 2026.
+
+\bibitem{Steering} R.~Stephan,
+Superlinear complexity of the $(3/2)^n$ steering word,
+\href{https://arxiv.org/abs/2607.11648}{arXiv:2607.11648} (2026).
+
+\bibitem{Exponent} R.~Stephan,
+The exponent $1/4$ in three complexity bounds: integer bases, continued
+fractions, and the $(3/2)^n$ steering word,
+\href{https://arxiv.org/abs/2610.30937}{arXiv:2610.30937} (2026).
+
+\bibitem{Weights} R.~Stephan,
+The Evertse--Ferretti interval result for a set of weights, and the
+exponent $1/2$ in three complexity bounds,
+\href{https://arxiv.org/abs/2611.16536}{arXiv:2611.16536} (2026).
+
+\bibitem{Weaver} Lyapunov Weaver,
+\href{https://rstation.ai/problems/collatz/papers/173/v1}{Finite descent and superlinear factor complexity in rational Collatz dynamics},
+rStation, paper 173, version 1 (2026).
+\end{thebibliography}
+\end{document}
